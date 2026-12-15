@@ -18,9 +18,11 @@ def render(out):
       'alerts':query("""select session,start,post,Boost,cause from fault_predictions
         where split='test' and Boost_alert=1 order by Boost desc""")}
     con.close()
-    template=Path(__file__).with_name('dashboard.html').read_text(encoding='utf8')
+    template=(Path(__file__).resolve().parent/'templates'/'core.html').read_text(encoding='utf8')
     data={k:json.loads(v.to_json(orient='records',double_precision=6)) for k,v in tables.items()}
-    (out/'dashboard.html').write_text(template.replace('/*DATA*/',json.dumps(data).replace('</','<\\/')),encoding='utf8')
+    (out/'core.html').write_text(template.replace('/*DATA*/',json.dumps(data).replace('</','<\\/')),encoding='utf8')
+    from dashboard_entry import generate as generate_dashboard
+    generate_dashboard(out)
     for key in ['peak','util','zones','posts','daily']:
         tables[key].to_csv(out/(key+'.csv'),index=False)
     from powerbi import generate

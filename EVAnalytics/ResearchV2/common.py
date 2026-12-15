@@ -12,8 +12,6 @@ OUT=ROOT/'results'
 OUT.mkdir(exist_ok=True)
 DB=ROOT.parent/'build'/'ev.db'
 if not DB.is_file():
-    DB=Path('C:/Atharva/Projects/EV/EVAnalytics/build/ev.db')
-if not DB.is_file():
     raise FileNotFoundError('Run the base EVAnalytics/run.py first')
 def read(sql):
     con=sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True)
