@@ -15,13 +15,13 @@ def generate(out):
     put(model/'definition.pbism',dict(version='1.0',settings={}))
     tables=[]
     pages=[]
-    for i,(name,title) in enumerate([('daily','Jiaxing monthly energy (kWh)'),('metrics','Model evaluation'),('posts','Test alerts by post'),('zones','Shenzhen test occupancy (%)'),('post_daily','Session details by day'),('zone_daily','Zone utilization'),('end_causes','End reasons'),('peak','Estimated network peak'),('util','Installed capacity utilization'),('fault_predictions',None),('occupancy_predictions',None),('zone_scores',None),('network_load',None)]):
+    for i,(name,title) in enumerate([(key,key.replace('_',' ').title()) for key in ['daily','zones','posts','metrics','post_daily','network_load','occupancy_predictions','fault_predictions']]):
         with (out/(name+'.csv')).open(encoding='utf8') as f:
             headers=next(csv.reader(f))
         columns=[]
         conversions=[]
         for h in headers:
-            dtype='string' if h in 'zone post day month time issued start hour split model task district location cause busy session'.split() else 'double'
+            dtype='string' if h in 'scope quarter method status comparison feature zone post day month time issued start hour split model task district location cause busy session'.split() else 'double'
             columns.append(dict(name=h,dataType=dtype,sourceColumn=h,summarizeBy='none'))
             if dtype=='double':
                 conversions.append('{"'+h+'", type number}')
@@ -29,9 +29,8 @@ def generate(out):
           '    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),',
           '    Typed = Table.TransformColumnTypes(Headers, {'+', '.join(conversions)+'}, "en-US")','in','    Typed']
         table=dict(name=name,columns=columns,partitions=[dict(name=name,mode='import',source=dict(type='m',expression=expression))])
-        if name=='post_daily':
-            table['measures']=[dict(name='Charger fault rate',expression="DIVIDE(SUM('post_daily'[faults]), SUM('post_daily'[sessions]))",formatString='0.00%'),
-            dict(name='Energy per session',expression="DIVIDE(SUM('post_daily'[kwh]), SUM('post_daily'[sessions]))",formatString='0.00')]
+        if name=='fault_metrics':
+            table['measures']=[dict(name='Alert precision',expression="DIVIDE(SUM(fault_metrics[hits]), SUM(fault_metrics[alerts]))",formatString='0.00%')]
         tables.append(table)
         if not title: continue
         fields=[{'Column':{'Expression':{'SourceRef':{'Source':'a'}},'Property':h},'Name':name+'.'+h} for h in headers]
@@ -46,5 +45,5 @@ def generate(out):
     put(model/'model.bim',dict(name='EV',compatibilityLevel=1567,model=dict(culture='en-US',defaultPowerBIDataSourceVersion='powerBI_V3',tables=tables)))
     put(report/'report.json',dict(config=json.dumps(dict(version='5.59',activeSectionIndex=0)),layoutOptimization=0,sections=pages))
 if __name__=='__main__':
-    generate(Path(__file__).resolve().parent/'build')
+    generate(Path(__file__).resolve().parent/'results')
 
