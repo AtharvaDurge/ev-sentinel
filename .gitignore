@@ -1,0 +1,43 @@
+# Local data and papers (including the exact folder name used in this project)
+Research and stuff/
+**/Research and stuff/
+data/
+**/inputs/
+*.zip
+*.7z
+*.rar
+*.pdf
+
+# Generated database, predictions, reports, models and Power BI imports
+**/build/
+**/results/
+**/PowerBI/
+*.db
+*.db-*
+*.sqlite*
+*.joblib
+*.csv.gz
+
+# Local environment, caches, temporary and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.tmp
+*.log
+.env
+.env.*
+!.env.example
+
+# LaTeX build products
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc

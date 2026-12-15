@@ -1,0 +1,506 @@
+%\pdfoutput1
+%\pdfmapfile{yh.map}
+\documentclass[10pt,hyperref={pdfpagelabels=false}]{beamer}
+
+% Original template colors and layout
+\definecolor{kugreen}{RGB}{10,60,40}
+\definecolor{bistrelys}{RGB}{86,157,160}
+\definecolor{bistrelyslys}{RGB}{165,165,165}
+\definecolor{bistrelyslyslys}{RGB}{30,10,225}
+\setbeamercovered{transparent}
+\setbeamertemplate{caption}[numbered]
+\mode<presentation>
+{
+  \usetheme{PaloAlto}
+  \usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamercovered{transparent}
+  \setbeamertemplate{blocks}[rounded][shadow=true]
+}
+
+% Original two-logo headline
+\makeatletter
+\newcommand\insertlogoii{}
+\newcommand\logoii[1]{\renewcommand\insertlogoii{#1}}
+\setbeamertemplate{headline}
+  {%
+    \begin{beamercolorbox}[wd=\paperwidth]{frametitle}
+      \ifx\beamer@sidebarside\beamer@lefttext%
+      \else%
+        \hfill%
+      \fi%
+      \ifdim\beamer@sidebarwidth>0pt%
+        \usebeamercolor[bg]{logo}%
+        \vrule width\beamer@sidebarwidth height \beamer@headheight%
+        \hskip-\beamer@sidebarwidth%
+        \hbox to \beamer@sidebarwidth{\hss\vbox to
+          \beamer@headheight{\vss\hbox{\color{fg}\insertlogo}\vss}\hss}%
+        \hfill%
+        \vrule width\beamer@sidebarwidth height \beamer@headheight%
+        \hskip-\beamer@sidebarwidth%
+        \hbox to \beamer@sidebarwidth{\hss\vbox to
+          \beamer@headheight{\vss\hbox{\color{fg}\insertlogoii}\vss}\hss}%
+      \else%
+        \vrule width0pt height \beamer@headheight%
+      \fi%
+    \end{beamercolorbox}
+}
+\makeatother
+
+\IfFileExists{yhbeamer_presnew.tex}{\input{yhbeamer_presnew.tex}}{}
+\usepackage{pgfpages,url,tikz}
+
+\usepackage[font=scriptsize]{caption}
+\setbeameroption{hide notes}
+
+\usepackage[round]{natbib}
+\renewcommand{\newblock}{}
+\newcounter{saveenumi}
+\newcommand{\seti}{\setcounter{saveenumi}{\value{enumi}}}
+\newcommand{\conti}{\setcounter{enumi}{\value{saveenumi}}}
+\usepackage{amsmath,amsfonts,amscd,multicol,eurosym,array}
+\usepackage{bm}
+\usepackage{ragged2e}
+\usepackage{multirow}
+\newcommand{\mathcolorbox}[2]{\colorbox{#1}{$\displaystyle #2$}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\title[EV Charging Analytics]{EV Charging Station Analytics\\
+  Demand Forecasting and Charger Fault Risk}
+\author[Atharva Durge]{Atharva Durge\\
+  Veermata Jijabai Technological Institute (VJTI)}
+\institute[]{%
+  \begin{columns}
+    \column{0.6\textwidth}
+    \begin{block}{Mentor:}
+      Winter Internship @ E-MC\textsuperscript{2}RC, V.J.T.I.
+    \end{block}
+  \end{columns}%
+}
+\date{\today}
+\logo{\IfFileExists{VJTIM.jpg}{\includegraphics[height=1.5cm]{VJTIM.jpg}}{}}
+\logoii{\IfFileExists{emc_logo.png}{\includegraphics[height=1.2cm]{emc_logo.png}}{}}
+
+% Diagram styles use the original template palette.
+\tikzset{
+  evbox/.style={
+    draw=kugreen, rounded corners=2pt, fill=kugreen!7,
+    align=center, font=\scriptsize, inner sep=4pt, minimum height=8mm
+  },
+  evarrow/.style={-{Latex[length=2mm]}, semithick, draw=kugreen}
+}
+
+\begin{document}
+\maketitle
+\def\yem#1{\texttt{\textbackslash #1} $\csname#1\endcsname$\relax}
+
+\section{Keywords}
+\begin{frame}{What does the title mean?}
+  \begin{block}{EV charging station analytics}
+    Use charging records to explain \textbf{how often chargers are used},
+    \textbf{how much energy they deliver}, and \textbf{how sessions end}.
+  \end{block}
+  \begin{block}{Core parameters}
+    \small
+    \textbf{Charging sessions} \enspace\textbullet\enspace
+    \textbf{Energy delivered (kWh)} \enspace\textbullet\enspace
+    \textbf{Estimated peak demand (kW)}\par
+    \textbf{Charger-side faults} \enspace\textbullet\enspace
+    \textbf{Utilization}
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Demand forecasting}
+      Predict how busy a charging zone will be in the next hour.
+    \end{exampleblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Charger fault risk}
+      At plug-in, estimate the risk that the session will end with a
+      recorded charger-side fault.
+    \end{alertblock}
+  \end{columns}
+  \note{Introduce the project through two questions: Where will charging be busy next?
+  Which sessions are worth flagging for review?}
+\end{frame}
+
+\section{Motivation}
+\begin{frame}{Why charging demand and reliability matter}
+  \begin{exampleblock}{Imagine arriving at 6 p.m.}
+    Most chargers are busy. One session ends early.
+    What can the operator learn from that hour?
+  \end{exampleblock}
+  \begin{itemize}
+    \item \textbf{Drivers} need an available charger and a reliable session.
+    \item \textbf{Operators} need to anticipate busy hours and prioritize fault checks.
+    \item \textbf{Site planners} need to understand when charging load peaks.
+  \end{itemize}
+  \begin{block}{Project question}
+    Can historical charging data help operators plan for busy hours
+    and decide which sessions to investigate?
+  \end{block}
+  \note{Start with the 6 p.m. example. Pause after asking what the operator
+  can learn. Then introduce the three decisions.}
+\end{frame}
+
+\section{Literature}
+\begin{frame}{What can the data tell us?}
+  \begin{block}{Jiaxing: individual charging sessions}
+    \textbf{441,077 transactions} from 13 stations, with timestamps,
+    delivered energy, tariffs, weather and recorded end reasons.
+    \par\hfill{\scriptsize \citep{zhang2025}}
+  \end{block}
+  \begin{exampleblock}{UrbanEV: a city over time}
+    Hourly occupancy, charging duration and estimated energy for
+    \textbf{275 Shenzhen zones} in the filtered benchmark.
+    \par\hfill{\scriptsize \citep{li2025}}
+  \end{exampleblock}
+  \centering\small
+  \textbf{Jiaxing: how did this session end?}\quad
+  \textbf{UrbanEV: how busy was this zone?}
+  \note{Explain that the two datasets have different units of analysis.
+  We use each for a suitable task and do not join their station IDs.}
+\end{frame}
+
+\begin{frame}{How have researchers approached it?}
+  \begin{block}{Predict abnormal endings at plug-in}
+    Recent charger history helped rank risky sessions. The study also
+    tested a separate target for charger-side faults.
+    \par\hfill{\scriptsize \citep{thango2026}}
+  \end{block}
+  \begin{exampleblock}{Flag unusual records before forecasting}
+    On data from one Italian charging site, a SARIMA and Random Forest
+    hybrid had the best MAE among the filtered models. The unfiltered
+    Random Forest reported a lower MAE overall.
+    \par\hfill{\scriptsize \citep{ghoreishi2026}}
+  \end{exampleblock}
+  \begin{alertblock}{Research question}
+    How much do simple models improve on practical baselines during busy
+    hours and under a fixed alert budget?
+  \end{alertblock}
+  \note{An unusual record is a flag for review. The recorded termination
+  reason supplies the label for the supervised fault model. MAE is mean
+  absolute error. These are published findings, not project results.}
+\end{frame}
+
+\section{Objectives}
+\begin{frame}{Project outputs}
+  \begin{enumerate}
+    \item \textbf{Measure station activity.} Track sessions, energy, estimated
+      peak demand, charger-side faults and utilization where supported.
+    \item \textbf{Forecast next-hour occupancy.} Compare a scikit-learn
+      model with the latest-hour and same-hour-last-week baselines.
+    \item \textbf{Rank charger fault risk.} Compare a classifier with a
+      recent charger-history rule at the same alert budget.
+    \item \textbf{Show the results in Power BI.} Display KPI definitions,
+      forecasts, model performance and risk scores.
+  \end{enumerate}
+  \begin{block}{Success criteria}
+    Report overall and busy-hour forecast error, plus the precision and
+    recall when only the highest-risk 1\% can be flagged.
+  \end{block}
+  \note{At a one percent alert budget, an operator reviews one in every
+  hundred scored sessions. Precision asks how many of the alerts were
+  correct. Recall asks how many real faults the alerts captured.}
+\end{frame}
+
+\section{Workflow}
+\begin{frame}{From raw data to operator decisions}
+  \centering
+  \begin{tikzpicture}[node distance=6mm and 7mm]
+    \node[evbox,text width=3cm] (j) {\textbf{Jiaxing}\\Session records};
+    \node[evbox,text width=3cm,right=of j] (u)
+      {\textbf{UrbanEV}\\Hourly zone records};
+    \node[evbox,text width=3cm,below=of j] (jc)
+      {Python cleanup\\SQL session tables};
+    \node[evbox,text width=3cm,below=of u] (uc)
+      {Python cleanup\\SQL zone-hour tables};
+    \node[evbox,text width=3cm,below=of jc] (jf)
+      {Station KPIs\\Charger fault risk};
+    \node[evbox,text width=3cm,below=of uc] (uf)
+      {Occupancy forecast\\Busy-hour evaluation};
+    \node[evbox,text width=3.6cm,anchor=north] (bi)
+      at ($(jf.south)!0.5!(uf.south)+(0,-6mm)$)
+      {\textbf{Power BI dashboard}\\Measures, forecasts and alerts};
+    \draw[evarrow] (j) -- (jc);
+    \draw[evarrow] (jc) -- (jf);
+    \draw[evarrow] (u) -- (uc);
+    \draw[evarrow] (uc) -- (uf);
+    \draw[evarrow] (jf.south) -- (bi.north west);
+    \draw[evarrow] (uf.south) -- (bi.north east);
+  \end{tikzpicture}
+  \note{Trace the left branch first. Then trace the right branch. The two
+  analyses meet in the dashboard, with each result labeled by dataset.}
+\end{frame}
+
+\begin{frame}{Train on the past. Test on the future.}
+  \centering
+  \begin{tikzpicture}[node distance=5mm]
+    \node[evbox,text width=2.15cm] (tr) {\textbf{Earlier dates}\\Train};
+    \node[evbox,text width=2.15cm,right=of tr] (va)
+      {\textbf{Later dates}\\Validate};
+    \node[evbox,text width=2.15cm,right=of va] (te)
+      {\textbf{Latest dates}\\Test};
+    \draw[evarrow] (tr) -- (va);
+    \draw[evarrow] (va) -- (te);
+  \end{tikzpicture}
+
+  \medskip
+  \raggedright
+  \begin{itemize}
+    \item \textbf{Forecast test:} same future hours for each baseline and model.
+    \item \textbf{Filtering test:} train with and without flagged records;
+      compare both on the same future hours.
+    \item \textbf{Fault test:} use only information available at plug-in;
+      compare both methods at the same alert budget.
+  \end{itemize}
+  \note{Explain leakage with a concrete example: a session's final energy
+  cannot be known at plug-in. Fit anomaly filters using training data only.}
+\end{frame}
+
+\begin{frame}{Forecast accuracy}
+  \begin{block}{How far off is the next-hour occupancy forecast?}
+    \small
+    \textbf{MAE (primary)} describes the average size of a forecast miss.
+    \par\smallskip
+    \textbf{RMSE} gives larger misses more weight.
+    \par\smallskip
+    \textbf{Busy-hour MAE} checks errors when observed occupancy is high
+    for that zone. Define the cutoff using training data.
+  \end{block}
+  \begin{exampleblock}{Read the error in percentage points}
+    \small
+    If occupancy is \textbf{60\%} and we predict \textbf{68\%},
+    that forecast misses by \textbf{8 percentage points}.
+  \end{exampleblock}
+  \small
+  \textbf{Compare against:} the latest observed hour and the same hour
+  last week. Score every method on the same future hours.
+  \note{The target is next-hour UrbanEV occupancy. Convert ratios to percent
+  before calculating errors. MAE is the mean of the absolute differences
+  between predicted and observed occupancy. RMSE is the square root of the
+  mean squared differences. Both are in percentage points. Lower is better.
+  For busy-hour MAE, use the 90th percentile of each zone's training
+  occupancy as its cutoff and score test observations at or above that cutoff.
+  Report how many observations qualify. Compare the model with both baselines
+  and compare filtered and unfiltered training on the same test hours.}
+\end{frame}
+
+\begin{frame}{Charger fault alert performance}
+  \begin{block}{How good are the alerts when reviews are limited?}
+    \small
+    \textbf{Precision at 1\%} measures the share of issued alerts that
+    match a recorded charger-side fault.
+    \par\smallskip
+    \textbf{Recall at 1\%} measures the share of recorded charger-side
+    faults caught by those alerts.
+    \par\smallskip
+    \textbf{Average precision (AP)} summarizes the precision--recall trade-off
+    across alert thresholds.
+  \end{block}
+  \begin{exampleblock}{Example with 1,000 sessions}
+    \small
+    If 8 of 10 alerts are correct and there are 80 actual faults,
+    precision is \textbf{80\%} and recall is \textbf{10\%}.
+  \end{exampleblock}
+  \small
+  \textbf{Compare against:} a recent charger fault history rule using
+  the same test sessions and the same 1\% alert budget.
+  \note{In each held-out evaluation period, rank sessions using only
+  information available at plug-in and flag the highest scoring one percent.
+  Precision equals true alerts divided by all alerts. Recall equals
+  true alerts divided by all recorded charger-side faults. In the example,
+  there are eight true alerts, two false alerts, and 72 missed faults.
+  Higher precision, recall, and AP are better. Report the fault rate
+  alongside AP so the audience can judge performance against the
+  fraction of positive cases. Overall accuracy can be misleading here.
+  In this example, predicting no faults would still be correct 92 percent
+  of the time. These numbers illustrate the metrics, not project results.}
+\end{frame}
+
+\begin{frame}{Software and data}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \begin{block}{Software}
+      \begin{itemize}
+        \item \textbf{Python, pandas, NumPy} for cleaning and features
+        \item \textbf{SQL} for aggregations and KPI tables
+        \item \textbf{scikit-learn} for models and metrics
+        \item \textbf{Power BI Desktop} for dashboards
+      \end{itemize}
+    \end{block}
+    \column{0.41\textwidth}
+    \begin{exampleblock}{Hardware and data}
+      \begin{itemize}
+        \item Windows laptop or PC
+        \item Jiaxing session data
+        \item Processed UrbanEV data
+        \item Local storage for CSVs and results
+      \end{itemize}
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\section{Results}
+\begin{frame}{Shenzhen forecast results}
+\centering
+\begin{tabular}{lrrr}
+Method & MAE & RMSE & Busy MAE\\ \hline
+Latest & 2.130 & 5.254 & 2.299\\
+Boost & 2.523 & 4.590 & 3.419\\
+HistoryOnly & 2.530 & 4.604 & 3.386\\
+Filtered & 2.680 & 5.011 & 4.495\\
+Weekly & 9.081 & 14.579 & 12.167\\
+\end{tabular}
+\begin{block}{February 2023 test}
+Errors are in percentage points. Latest repeats the last observation.
+Weekly repeats the same hour last week. Filtered removes unusual
+training histories. HistoryOnly excludes prices and weather.
+\end{block}
+\end{frame}
+\begin{frame}{Jiaxing fault results}
+\centering
+\begin{tabular}{lrrr}
+Method & Precision & Recall & AP\\ \hline
+Boost & 0.696 & 0.081 & 0.323\\
+Logistic & 0.624 & 0.072 & 0.276\\
+History & 0.599 & 0.069 & 0.231\\
+\end{tabular}
+\begin{block}{Q4 2021 test}
+Rates are fractions. The alert list contains the highest scoring
+1\% of sessions. AP uses the full ranking. History uses recent
+charger outcomes.
+\end{block}
+\end{frame}
+
+\section{Research}
+\begin{frame}{Choosing a forecast each hour}
+\begin{block}{Three choices}
+Use the latest observation, the boosted forecast, or their average.
+\end{block}
+\begin{exampleblock}{Decision rule}
+Learn each method's expected absolute error from 21 days of earlier predictions. Choose the smallest expected error.
+\end{exampleblock}
+\begin{block}{Evaluation}
+Three monthly tests, 220 training zones and 55 held-out zones. Use 14 prior days for interval calibration.
+\end{block}
+\end{frame}
+\begin{frame}{Forecast errors across three months}
+\centering\scriptsize
+\begin{tabular}{llrrr}
+Zones & Model & MAE & Misses $>20$ & Busy MAE\\ \hline
+@@FORECAST@@
+\end{tabular}
+\par\medskip
+Errors in percentage points. Held-out zones have historical observations but do not contribute to fitting.
+\end{frame}
+\begin{frame}{What happens during busy hours?}
+\begin{block}{Anomaly filtering}
+Flagged histories more often preceded busy hours. Filtering can remove useful examples.
+\end{block}
+\begin{alertblock}{Uncertainty}
+A nominal 90\% interval can miss its target in unfamiliar zones. Check coverage separately during busy periods.
+\end{alertblock}
+\begin{exampleblock}{Interpretation}
+Grouped SHAP values quantify how much the boosting prediction changes with recent history, calendar and other inputs.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Reserving part of the review budget}
+\centering\scriptsize
+\begin{tabular}{llrrrrr}
+Posts & Policy & Alerts & Hits & Clean hits & Clean faults & Cost\\ \hline
+@@ALERT@@
+\end{tabular}
+\par\medskip
+Totals across Q2--Q4 2021 with a 1\% budget in each group.
+Clean means no charger-side fault in 20 prior completed sessions.
+Priority costs are hypothetical.
+\end{frame}
+\begin{frame}{How strong is the evidence?}
+\begin{block}{Paired comparison}
+Resample seven-day blocks 4,000 times. Compare daily errors or hits on the same dates. Adjust exploratory tests for multiple comparisons.
+\end{block}
+\begin{exampleblock}{Next validation}
+Repeat on a new period and additional locations. Validate recorded fault labels and review costs with operators.
+\end{exampleblock}
+\end{frame}
+\section{Roadmap}
+\begin{frame}{Project roadmap}
+  \begingroup
+  \small
+  \color{black}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}
+                     >{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
+    \textcolor{kugreen}{\textbf{Stage 1}}\par
+    {\scriptsize\textcolor{kugreen}{%
+      \tikz[baseline=-0.55ex]\draw[kugreen,line width=0.7pt]
+        (0,0.07) -- (0.05,0.02) -- (0.15,0.14);%
+      \hspace{0.25em}\textbf{Done}}}
+      & \textbf{Set the direction}\par
+        Plan the project, shortlist courses, and review four papers.
+        \\[0.4em]
+    \textcolor{kugreen}{\textbf{Stage 2}}
+      & \textbf{Prepare the data}\par
+        Clean both datasets, define KPIs, and create SQL tables.
+        \\[0.4em]
+    \textcolor{kugreen}{\textbf{Stage 3}}
+      & \textbf{Build and test the models}\par
+        Build occupancy and fault models. Compare with baselines.
+        \\[0.4em]
+    \textcolor{kugreen}{\textbf{Stage 4}}
+      & \textbf{Evaluate and build the dashboard}\par
+        Check busy-hour errors and alerts. Build the Power BI dashboard.
+        \\[0.4em]
+    \textcolor{kugreen}{\textbf{Stage 5}}
+      & \textbf{Present and document}\par
+        Give the final presentation, finish the project report, and draft the research paper.
+  \end{tabular}
+  \par
+  \endgroup
+  \note{Stages 2 to 4 produce validated data, model comparisons,
+  and the dashboard. Stage 5 brings those results together.}
+\end{frame}
+
+\section{References}
+\begin{frame}{Research papers}
+  \scriptsize
+  \setbeamertemplate{bibliography item}[text]
+  % Keep the explicit References section; suppress any section created by the bibliography.
+  \begingroup
+  \RenewDocumentCommand{\section}{s o m}{}
+  \begin{thebibliography}{9}
+    \bibitem[Zhang et al.(2025)]{zhang2025}
+    Zhang et al. (2025). \emph{A high-resolution electric vehicle charging
+    transaction dataset with multidimensional features in China.}
+    Scientific Data.
+    \href{https://doi.org/10.1038/s41597-025-04982-1}{DOI}
+
+    \bibitem[Li et al.(2025)]{li2025}
+    Li et al. (2025). \emph{UrbanEV: An Open Benchmark Dataset for Urban
+    Electric Vehicle Charging Demand Prediction.} Scientific Data.
+    \href{https://doi.org/10.1038/s41597-025-04874-4}{DOI}
+
+    \bibitem[Thango and Duan(2026)]{thango2026}
+    Thango and Duan (2026). \emph{Machine Learning for Plug-in-Time
+    Classification of Charging Faults and Abnormal Termination Events in
+    Public Electric-Vehicle Charging Sessions.} World Electric Vehicle Journal.
+    \href{https://doi.org/10.3390/wevj17090482}{DOI}
+
+    \bibitem[Ghoreishi et al.(2026)]{ghoreishi2026}
+    Ghoreishi et al. (2026). \emph{AI-powered anomaly detection and load
+    forecasting for sustainable EV charging networks.} Energy Reports.
+    \href{https://doi.org/10.1016/j.egyr.2026.109186}{DOI}
+  \end{thebibliography}
+  \endgroup
+\end{frame}
+
+\section{Thank You}
+\begin{frame}
+  \centering
+  {\Huge\bfseries\textcolor{kugreen}{Thank You!}\par}
+\end{frame}
+
+\end{document}
+
