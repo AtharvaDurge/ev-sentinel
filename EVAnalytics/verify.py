@@ -19,7 +19,6 @@ for model in ['Latest','Weekly','Boost','Filtered','HistoryOnly']:
     error=scalar(f"select avg(abs(occupancy-{model})) from occupancy_predictions where split='test'")
     assert math.isclose(error,scalar(f"select mae from metrics where task='forecast' and model='{model}' and split='test'"))
 assert scalar("select count(*) from occupancy_predictions where datetime(issued,'+1 hour')<>datetime(time)")==0
-assert '@@' not in (out/'Results.tex').read_text(encoding='utf8')
 for f in (root/'PowerBI').rglob('*'):
     if f.suffix in ['.pbip','.pbir','.pbism','.bim','.json'] and '.pbi' not in f.parts:
         json.loads(f.read_text(encoding='utf-8-sig'))

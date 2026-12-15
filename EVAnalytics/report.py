@@ -27,8 +27,6 @@ def render(out):
         tables[key].to_csv(out/(key+'.csv'),index=False)
     from powerbi import generate
     generate(out)
-    from paper import write
-    write(out,tables)
 
 if __name__=='__main__':
     render(Path(__file__).resolve().parent/'build')
