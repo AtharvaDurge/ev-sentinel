@@ -36,7 +36,7 @@ def save(d,name,export=True):
         d.to_csv(OUT/(name+'.csv'),index=False,float_format='%.7f')
 def sql(name):
     save(pd.read_sql_query((ROOT/(name+'.sql')).read_text(),db),name)
-def fit(model,x,y,name):
+def fit(model,x,y,name):    
     model.fit(x,y)
     joblib.dump(model,OUT/(name+'.joblib'))
     return model

@@ -35,7 +35,20 @@ def generate(out: Path):
         busy_baseline=weighted("Latest", "busy_mae"), busy_adaptive=weighted("Adaptive", "busy_mae"),
         boost_hits=hits("Boost", "hits"), reserve_hits=hits("Reserve10", "hits"),
         clean_hits=hits("Reserve10", "clean_hits"),
-        research=(out / "research.html").exists())
+        research=(out / "research.html").exists(),
+        forecasts=[dict(month=r["month"],scope=r["scope"],model=r["model"],mae=float(r["mae"]),
+                        busy=float(r["busy_mae"]),over20=int(r["over20"])) for r in forecasts
+                   if r["model"] in ("Latest", "Adaptive", "Boost")],
+        alerts=[dict(quarter=r["quarter"],scope=r["scope"],method=r["method"],
+                     budget=int(r["budget"]),alerts=int(r["alerts"]),hits=int(r["hits"]),
+                     clean=int(r["clean_hits"])) for r in faults
+                if r["method"] in ("Boost", "Reserve10")])
+    template_path = out.parent / "templates" / "home.html"
+    if template_path.exists():
+        (out / "dashboard.html").write_text(
+            template_path.read_text(encoding="utf-8").replace("__STATS__", json.dumps(stats)),
+            encoding="utf-8")
+        return
     html = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EV Sentinel | Decision Lab</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f8f5;color:#173630;font:15px/1.55 'Segoe UI',Arial,sans-serif}button{font:inherit;cursor:pointer}header{background:linear-gradient(120deg,#052f2c,#0b6153);color:white;padding:42px 5vw}.wrap{max-width:1200px;margin:auto}.eyebrow{color:#a5e6be;font-size:12px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(35px,5vw,60px);line-height:1.07;letter-spacing:-.04em;margin:10px 0}.lead{font-size:19px;color:#d6e9df;max-width:750px}main{max-width:1200px;margin:auto;padding:30px 24px 55px}h2{font-size:27px;margin:10px 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.kpi{background:white;border:1px solid #d9e6de;border-radius:15px;padding:20px;box-shadow:0 10px 26px #0a46300a}.tag{font-size:12px;font-weight:800;letter-spacing:.08em;color:#10705e}.card h3{font-size:24px;line-height:1.2;margin:10px 0}.card p{color:#526d62}.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.compare div{background:#edf7ef;border-radius:9px;padding:10px}.compare small,.kpi span{display:block;color:#567166}.compare b{font-size:27px}.caution{background:#fff7e9;border-left:4px solid #dd9c37;padding:10px;border-radius:4px}.go{border:0;background:#0b6657;color:white;border-radius:8px;padding:10px 15px;font-weight:700}.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.kpi{padding:13px}.kpi b{font-size:22px;display:block}.kpi span{font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{border:1px solid #ccdcd1;background:white;border-radius:8px;padding:10px 14px}.tabs button[aria-selected=true]{background:#0b6657;color:white}iframe{display:none;width:100%;height:78vh;min-height:650px;border:1px solid #d9e6de;border-radius:12px;background:white}.note{font-size:13px;color:#62786e;margin-top:24px}@media(max-width:750px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}</style></head>
 <body><header><div class="wrap"><div class="eyebrow">EV SENTINEL / DECISION LAB</div><h1>What happens in the next charging hour?</h1><p class="lead">Explore two operator decisions: anticipate crowded zones and use a limited review budget to investigate recorded charger-side faults.</p><button class="go" data-view="research">Explore the evidence ↓</button></div></header>
