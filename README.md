@@ -1,118 +1,51 @@
-# EV Sentinel ⚡
+# EV Sentinel
 
-### Can a charging network anticipate its next busy hour—and decide which suspicious session deserves attention first?
+Explore two charging decisions using historical data from two Chinese cities. In Shenzhen, compare forecasts for next-hour charging occupancy. In Jiaxing, decide how to use a limited fault review budget.
 
-EV Sentinel investigates two practical EV charging decisions: **forecasting charging-zone occupancy** and **prioritizing recorded charger faults when only a small number of sessions can be reviewed**.
+## Open the project
 
-This retrospective research project uses Python, pandas, NumPy, scikit-learn, SciPy, SQLite, offline dashboards and locally generated Power BI files.
+1. Extract this ZIP fully into a new folder.
+2. Double-click **Open Dashboard.cmd** for the offline explorer. Start with **See what changes at rush hour** or **Review just 1 in 100 sessions**. The website uses the saved results included in the ZIP.
+3. With Docker Desktop running in Linux containers mode, double-click **Start Grafana.cmd**. The first launch downloads the container images and imports the saved result tables. The script opens the local Grafana dashboard at http://localhost:3001/d/ev-sentinel.
 
-> **One dashboard:** Open `EVAnalytics/build/dashboard.html`. The interactive explorer lets you change forecast month, zone scope, error type, fault quarter, post scope and review budget. Each choice updates the comparisons and plain-language explanation. Detailed research and charging views remain available at the bottom.
+The Grafana dashboard has three charts. The first compares forecast error across three test months. The other two compare total detected faults and faults found after a clean history. Use the filters at the top to change the evaluation group, forecast error type, or fault review budget. Grafana runs locally on port 3001 with viewer access. The database is accessible to Grafana through the Compose network.
 
-## A short demo story
+To stop Grafana, run `docker compose down` from the project root. After rerunning the Python pipeline, launch **Start Grafana.cmd** again to import the updated CSVs. The import replaces the summary rows in a single transaction.
 
-1. Start with **two questions, two datasets**. Jiaxing supplies session outcomes; Shenzhen supplies hourly zone occupancy.
-2. Change the forecast **month**, **zones** and **error type**. Ask whether the adaptive method helps during busy hours as well as on average.
-3. Change the fault **quarter**, **posts** and **review budget**. Watch how the reserved policy changes clean-history and total fault hits.
-4. Show **Charging overview** for sessions, energy, estimated peak, utilization, and the underlying charts. Explain the city label and the estimate beside each measure.
+## Reproduce the analysis
 
-These cards are computed from saved CSVs whenever the dashboard entry page is regenerated; they are not typed-in result numbers. Run `EVAnalytics/dashboard_entry.py` to refresh the entry page after changing saved results.
+The project includes both original source archives in `data/`. Keep them zipped. Use Python 3.12 and run these commands from the extracted project root in PowerShell:
 
-## Why this problem?
-
-An average forecast may look accurate while missing the hours when charging zones are busiest. A fault model may catch many recorded failures while overlooking a fault at a post that previously appeared healthy.
-
-EV Sentinel tests those trade-offs. It compares methods at the same forecasting horizon or alert-review budget, examines difficult cases, and reports where a proposed method performs worse as well as where it improves.
-
-## Two datasets, two research tracks
-
-| Track | Data | Question | Evaluation |
-| --- | --- | --- | --- |
-| **Charging demand** | UrbanEV hourly observations from Shenzhen | How occupied will a charging zone be in the next hour? | MAE, RMSE, busy-hour errors, large misses and interval coverage |
-| **Fault investigation** | Jiaxing charging transactions | Which plug-in sessions should receive limited review attention? | Precision, recall and detected faults at fixed review budgets |
-
-The datasets describe **different cities and different units of observation**. Individual Jiaxing sessions are not joined to Shenzhen zone-hours as if they came from the same station.
-
-## What EV Sentinel does
-
-1. **Builds the foundation:** Reads the original dataset ZIPs, audits records, creates SQLite tables and calculates sessions, delivered energy, utilization measures, recorded termination causes and estimated hourly load.
-2. **Establishes baselines:** Compares simple occupancy forecasts with gradient boosting and compares fault-alert rankings at equal review budgets.
-3. **Tests adaptive forecasting:** Chooses among the latest observation, a boosted forecast and their blend according to recent operating conditions.
-4. **Investigates difficult cases:** Examines large forecast misses, busy hours, anomaly filtering and faults following previously clean charging-post histories.
-5. **Checks how much to trust the results:** Produces grouped Shapley explanations, empirical prediction intervals, illustrative cost scenarios and paired statistical comparisons across multiple test periods and held-out entities.
-
-### An interesting trade-off in the saved experiments
-
-Across three monthly tests on seen zones, adaptive selection reduced average forecast MAE from **2.386 to 2.216 occupancy percentage points**. Its busy-hour MAE, however, increased from **3.018 to 3.258**.
-
-At a 1% fault-review budget across three quarterly tests on seen posts, reserving 10% of alerts for clean-history cases found **40 such faults**. Total detected faults changed from **1,299 to 1,226**.
-
-These results make the central research question more useful: **which errors and missed faults matter for the decision being made?**
-
-## Project structure
-
-```text
-EV/
-├── README.md
-├── .gitignore
-├── data/                         Original dataset ZIPs; ignored by Git
-└── EVAnalytics/
-    ├── run.py                    Core ingestion, KPIs and models
-    ├── verify.py                 Core output checks
-    ├── report.py, paper.py       Core reporting
-    ├── dashboard_entry.py       One entry page for both views
-    ├── powerbi.py, *.sql         Power BI generator and SQLite queries
-    ├── templates/
-    │   ├── core.html             Charging overview template
-    │   └── research.html         Research view template
-    ├── build/                    Generated database, predictions and website
-    │   ├── ev.db
-    │   ├── dashboard.html        OPEN THIS FILE
-    │   ├── core.html
-    │   └── research.html
-    └── ResearchV2/
-        ├── run_research.py       Extended experiment runner
-        ├── forecast.py, fault.py Monthly and quarterly experiments
-        ├── evaluate.py           Saved-prediction checks
-        ├── publish.py            Research outputs and unified entry refresh
-        ├── common.py, powerbi.py Shared logic and Power BI generator
-        ├── Methods.md, Slides.tex, analysis.sql
-        └── results/              Generated models, metrics and paper draft
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r EVAnalytics\requirements.txt -r EVAnalytics\ResearchV2\requirements.txt
+.\.venv\Scripts\python.exe EVAnalytics\run.py
+.\.venv\Scripts\python.exe EVAnalytics\verify.py
+.\.venv\Scripts\python.exe EVAnalytics\ResearchV2\run_research.py
 ```
 
-Generated `build/`, `results/` and `PowerBI/` are kept local and ignored by Git.
-The website pages do not display personal or college identification.
+The Python pipeline creates SQLite tables, fits the models, checks evaluation metrics and regenerates the offline explorer. Grafana reads three summary CSVs through PostgreSQL using a read-only data source account.
 
-## Run in VS Code
+## Datasets and models
 
-1. Put the original Jiaxing and UrbanEV dataset ZIPs under `data/` without
-   extracting them. The loader looks for `Charging_Data.csv` and `occupancy.csv`
-   inside those archives.
-2. Use Python 3.12 and install both requirement lists:
+| Dataset | One record represents | Main task |
+| --- | --- | --- |
+| Jiaxing | An EV charging transaction | Rank sessions by the risk of a recorded charger-side fault ending |
+| UrbanEV, Shenzhen | One zone during one hour | Forecast next-hour occupancy |
 
-   ```powershell
-   py -3.12 -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r EVAnalytics\requirements.txt -r EVAnalytics\ResearchV2\requirements.txt
-   ```
+Jiaxing compares charger history, logistic regression and gradient boosting. The research experiments also test policies that reserve part of the review budget for posts with clean histories. UrbanEV compares simple forecasts, gradient boosting and adaptive model selection across future months and held-out zones. The detailed offline view includes anomaly impact, interval coverage, model explanations and statistical comparisons.
 
-3. Select `.venv\Scripts\python.exe` in VS Code. Run `EVAnalytics/run.py`, then
-   `EVAnalytics/verify.py`, then `EVAnalytics/ResearchV2/run_research.py`.
-4. Open `EVAnalytics/build/dashboard.html`.
+Scores come from historical tests. The estimated peak assumes constant power within each session. A fault label represents a recorded ending reason. Fault review budgets are retrospective ranking scenarios.
 
-To refresh documents and pages from existing results, run `EVAnalytics/report.py`
-and `EVAnalytics/ResearchV2/publish.py` in that order. The research runner reads
-the core `build/ev.db`. Power BI project files are generated with local paths;
-refresh them in Desktop or import the summary CSVs directly.
+## Project files
 
-## Explore the outputs
+| Path | Purpose |
+| --- | --- |
+| `data/` | Two original dataset ZIPs |
+| `EVAnalytics/run.py`, `verify.py` | Core pipeline and checks |
+| `EVAnalytics/ResearchV2/` | Extended experiments and saved evaluation results |
+| `EVAnalytics/templates/` | Offline website source |
+| `EVAnalytics/build/dashboard.html` | Offline website entry |
+| `compose.yaml`, `grafana/` | Grafana, PostgreSQL import, dashboard source and provisioning |
 
-- **Research view:** Forecasts, fault alerts, anomaly impact, uncertainty, explanations and statistical tests.
-- **Report and paper draft:** `EVAnalytics/ResearchV2/results/Report.md` and `Paper.md`.
-- **SQL databases:** `EVAnalytics/build/ev.db` and `EVAnalytics/ResearchV2/results/research.db`. Python’s `sqlite3` is sufficient; no separate database server is needed.
-- **Power BI:** The scripts generate local `PowerBI/EV.pbip` projects. Refresh the CSV imports in Power BI Desktop after running the pipelines. These generated projects have not been verified in Desktop here.
-- **Presentation:** `Slides.tex` needs the original Overleaf style and logo assets to compile.
-
-## Interpretation and limits
-
-Occupancy errors are measured in **percentage points**. Alert scores rank **recorded outcomes**; they do not diagnose a physical fault or prove that a failure was prevented. Estimated peak load is reconstructed from session energy and duration, not measured directly at the grid connection. Cost weights are illustrative scenarios.
-
-Held-out zones and posts can have historical observations, and the spatial test does not represent an entirely unseen city or district. The manuscript is an **exploratory draft** for mentor review and further independent validation.
+Grafana setup follows its [file provisioning documentation](https://grafana.com/docs/grafana/latest/administration/provisioning/).

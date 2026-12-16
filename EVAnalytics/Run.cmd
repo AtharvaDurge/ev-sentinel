@@ -11,6 +11,7 @@ if errorlevel 1 (
 )
 "%PY%" -u run.py || goto fail
 "%PY%" verify.py || goto fail
+"%PY%" -u ResearchV2\run_research.py || goto fail
 start "" "build\dashboard.html"
 exit /b 0
 :fail

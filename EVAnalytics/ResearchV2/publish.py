@@ -1,7 +1,6 @@
 from pathlib import Path
 import pandas as pd
 import json
-from powerbi import generate
 
 root=Path(__file__).resolve().parent
 out=root/'results'
@@ -17,7 +16,6 @@ def run():
     if str(main) not in sys_path: sys_path.insert(0,str(main))
     from dashboard_entry import generate as generate_dashboard
     generate_dashboard(build)
-    generate(out)
-    print('Dashboard and Power BI files generated.')
+    print('Offline dashboard generated. Reload the Grafana database if it is running.')
 if __name__=='__main__': run()
 

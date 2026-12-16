@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: EV Sentinel results
+    uid: ev-results
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: db:5432
+    user: ev_viewer
+    secureJsonData:
+      password: ev_local_viewer
+    jsonData:
+      database: ev
+      sslmode: disable
+      postgresVersion: 1600
+    isDefault: true
+    editable: false

@@ -1,0 +1,279 @@
+{
+  "uid": "ev-sentinel",
+  "title": "EV Sentinel · Charging decisions",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "EV Sentinel",
+    "Historical evaluation"
+  ],
+  "hideControls": false,
+  "timepicker": {
+    "hidden": true
+  },
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "scope",
+        "label": "Evaluation group",
+        "type": "custom",
+        "query": "Seen in training : seen, Held out from training : heldout",
+        "current": {
+          "text": "Seen in training",
+          "value": "seen",
+          "selected": true
+        },
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "text": "Seen in training",
+            "value": "seen",
+            "selected": true
+          },
+          {
+            "text": "Held out from training",
+            "value": "heldout",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "error",
+        "label": "Forecast error",
+        "type": "custom",
+        "query": "All hours,Busy hours",
+        "current": {
+          "text": "All hours",
+          "value": "All hours",
+          "selected": true
+        },
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "text": "All hours",
+            "value": "All hours",
+            "selected": true
+          },
+          {
+            "text": "Busy hours",
+            "value": "Busy hours",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "budget",
+        "label": "Review budget (%)",
+        "type": "custom",
+        "query": "1,5,10",
+        "current": {
+          "text": "1",
+          "value": "1",
+          "selected": true
+        },
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "text": "1",
+            "value": "1",
+            "selected": true
+          },
+          {
+            "text": "5",
+            "value": "5",
+            "selected": false
+          },
+          {
+            "text": "10",
+            "value": "10",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Explore two charging decisions",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Shenzhen:** Compare typical and busy-hour forecast errors.  \n**Jiaxing:** Change the review budget to compare total faults found and faults found after 20 prior fault-free sessions.  \nHistorical evaluation from two separate datasets."
+      }
+    },
+    {
+      "id": 2,
+      "title": "How far off was the forecast? · Shenzhen",
+      "description": "Average absolute occupancy error in percentage points. Lower is better.",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ev-results"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ev-results"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "\nSELECT to_char(to_date(month || '-01', 'YYYY-MM-DD'), 'Mon YYYY') AS \"Period\",\n       max(CASE WHEN model = 'Latest' THEN\n           CASE WHEN ${error:sqlstring} = 'Busy hours' THEN busy_mae ELSE mae END END) AS \"Latest hour\",\n       max(CASE WHEN model = 'Adaptive' THEN\n           CASE WHEN ${error:sqlstring} = 'Busy hours' THEN busy_mae ELSE mae END END) AS \"Adaptive\"\nFROM forecast_metrics\nWHERE scope = ${scope:sqlstring}\nGROUP BY month ORDER BY month\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: pp",
+          "decimals": 2,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "all"
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "xField": "Period",
+        "stacking": "none"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Total recorded faults found · Jiaxing",
+      "description": "Both policies use the same review budget. The reserved policy sets aside 10% of reviews.",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ev-results"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ev-results"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "\nSELECT 'Q' || extract(quarter from (quarter || '-01')::date)::int || ' ' ||\n       left(quarter, 4) AS \"Period\",\n       max(hits) FILTER (WHERE method = 'Boost') AS \"Standard ranking\",\n       max(hits) FILTER (WHERE method = 'Reserve10') AS \"Reserved ranking\"\nFROM fault_metrics\nWHERE scope = ${scope:sqlstring} AND budget::text = ${budget:sqlstring}\nGROUP BY quarter ORDER BY quarter\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "all"
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "xField": "Period",
+        "stacking": "none"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Faults found after a clean history · Jiaxing",
+      "description": "Posts with 20 or more prior completed sessions and zero target faults in their last 20.",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ev-results"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ev-results"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "\nSELECT 'Q' || extract(quarter from (quarter || '-01')::date)::int || ' ' ||\n       left(quarter, 4) AS \"Period\",\n       max(clean_hits) FILTER (WHERE method = 'Boost') AS \"Standard ranking\",\n       max(clean_hits) FILTER (WHERE method = 'Reserve10') AS \"Reserved ranking\"\nFROM fault_metrics\nWHERE scope = ${scope:sqlstring} AND budget::text = ${budget:sqlstring}\nGROUP BY quarter ORDER BY quarter\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "all"
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "xField": "Period",
+        "stacking": "none"
+      }
+    }
+  ]
+}
