@@ -6,7 +6,16 @@ EV Sentinel investigates two practical EV charging decisions: **forecasting char
 
 This retrospective research project uses Python, pandas, NumPy, scikit-learn, SciPy, SQLite, offline dashboards and locally generated Power BI files.
 
-> **One dashboard:** Open `EVAnalytics/build/dashboard.html`. It opens the research experiments first; switch to Charging overview using the top buttons. The generated `core.html` and `research.html` views sit behind that entry page.
+> **One dashboard:** Open `EVAnalytics/build/dashboard.html`. Its Decision Lab introduction presents the two operator questions, the headline results, and the trade-offs. Use **Open the detailed views** to inspect the research experiments or charging overview. The generated `core.html` and `research.html` pages sit behind that entry page.
+
+## A short demo story
+
+1. Start with **two questions, two datasets**. Jiaxing supplies session outcomes; Shenzhen supplies hourly zone occupancy.
+2. Point to the forecast comparison. The adaptive method improves average MAE in the saved seen-zone tests, but busy-hour MAE gets worse. Open **Research experiments > Forecasts** to explore months and held-out zones.
+3. Point to the 1% fault review budget. Reserving alerts finds clean-history faults but gives up some total hits. Open **Fault alerts** to compare budgets and policies.
+4. Show **Charging overview** for sessions, energy, estimated peak, utilization, and the underlying charts. Explain the city label and the estimate beside each measure.
+
+These cards are computed from saved CSVs whenever the dashboard entry page is regenerated; they are not typed-in result numbers. Run `EVAnalytics/dashboard_entry.py` to refresh the entry page after changing saved results.
 
 ## Why this problem?
 
