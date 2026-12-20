@@ -1,0 +1,30 @@
+{
+  "daily_shards": 240,
+  "zone_hour_rows": 1584000,
+  "all_fields_exact": true,
+  "evidence_csv_rows": {
+    "metrics": 384,
+    "factors": 26,
+    "coverage": 162,
+    "holidays": 16,
+    "odd": 312,
+    "transitions": 5,
+    "saturation": 4,
+    "protocol": 9,
+    "audit": 4,
+    "splits": 8
+  },
+  "training_profiles": 8,
+  "daily_network_rows": 181,
+  "zone_coordinates": 275,
+  "mysql_server": "8.0.46 isolated local test instance",
+  "sql_prediction_rows": 1584000,
+  "sql_replay_observations": 792000,
+  "sql_source_zone_hours": 1194600,
+  "sql_source_weather_hours": 4344,
+  "sql_full_replay_roundtrip": true,
+  "sql_training_archive_all_csv_tokens_exact": true,
+  "sql_offline_export_byte_identical_files": 250,
+  "original_model_artifacts_changed": false,
+  "existing_user_database_modified": false
+}

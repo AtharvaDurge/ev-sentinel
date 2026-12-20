@@ -22,7 +22,7 @@ def encoded(vals,code):
     if sys.byteorder!='little' and code=='H':a.byteswap()
     return base64.b64encode(a.tobytes()).decode('ascii')
 
-def run():
+def run(shard_reader=None):
     OUT.mkdir(exist_ok=True);(OUT/'days').mkdir(exist_ok=True);(OUT/'profiles').mkdir(exist_ok=True)
     manifest=json.loads((DATA/'manifest.json').read_text());zones=json.loads((DATA/'zones.json').read_text()); daily=read_csv(DATA/'daily_network.csv')
     assert manifest['prediction_model']=='ML' and len(zones)==manifest['zone_count']
@@ -33,7 +33,9 @@ def run():
     rng=random.Random(42); picks=rng.sample(range(len(manifest['shards'])),10);fixtures=[];sat=None
     hours=defaultdict(lambda:[0,0,0,0]); ports=[z['ports'] for z in zones]
     for j,s in enumerate(manifest['shards']):
-        with gzip.open(DATA/s['file'],'rt',encoding='utf-8') as f:d=json.load(f)
+        if shard_reader is None:
+            with gzip.open(DATA/s['file'],'rt',encoding='utf-8') as f:d=json.load(f)
+        else:d=shard_reader(s)
         key=f"{s['date']}_h{s['horizon']}";n=s['rows'];assert n==len(d['prediction'])==24*zcount
         payload={k:v for k,v in d.items() if k not in words+bytes_}
         payload['u16']={k:encoded(d[k],'H') for k in words};payload['u8']={k:encoded(d[k],'B') for k in bytes_}

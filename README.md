@@ -71,4 +71,3 @@ pipeline/   research code with tests
 reports/    every number shown in the app
 docs/       research notes
 ```
-
