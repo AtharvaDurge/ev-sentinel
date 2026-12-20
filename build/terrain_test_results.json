@@ -1,0 +1,16 @@
+{
+  "source": "synthetic test only, not published",
+  "reprojection_shape": [
+    167,
+    320
+  ],
+  "land_coverage": 1.0,
+  "water_mask": true,
+  "alpha_budget": true,
+  "png_export": true,
+  "dem_tile_urls": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E113_00_DEM/Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E114_00_DEM/Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif"
+  ],
+  "no_terrain_fallback": true
+}

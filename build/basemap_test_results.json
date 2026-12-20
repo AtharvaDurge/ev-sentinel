@@ -1,0 +1,58 @@
+{
+  "zone_alignment_checks": [
+    {
+      "zone": "102",
+      "lon": 114.102945,
+      "lat": 22.538339,
+      "pixel": [
+        730.484300304058,
+        666.4829563684785
+      ],
+      "projection_error_px": 1.7280399333685637e-11
+    },
+    {
+      "zone": "527",
+      "lon": 113.850671,
+      "lat": 22.57356,
+      "pixel": [
+        209.0385240199867,
+        587.651615669249
+      ],
+      "projection_error_px": 8.640199666842818e-12
+    },
+    {
+      "zone": "737",
+      "lon": 114.079977,
+      "lat": 22.651767,
+      "pixel": [
+        683.0098614411626,
+        412.53728076650305
+      ],
+      "projection_error_px": 0.0
+    },
+    {
+      "zone": "1009",
+      "lon": 114.251567,
+      "lat": 22.728081,
+      "pixel": [
+        1037.6832750810215,
+        241.56540551382759
+      ],
+      "projection_error_px": 1.730882104311604e-11
+    },
+    {
+      "zone": "1173",
+      "lon": 114.065304,
+      "lat": 22.571619,
+      "pixel": [
+        652.681036927275,
+        591.9964694626295
+      ],
+      "projection_error_px": 8.753886504564434e-12
+    }
+  ],
+  "synthetic_coastline_orientation": "pass",
+  "svg_layers_rendered_and_parsed": 24,
+  "osm_tag_classification": "pass",
+  "actual_osm_geography_verified": false
+}

@@ -1,0 +1,11 @@
+group,mean_ablation_delta_pp,months_helpful,months,mean_permutation_delta_pp,recommendation,confidence,day_ahead_ablation_delta_pp
+A_time,0.0974561606698685,3,3,0.1411523209217357,retain_candidate,limited: three chronological months,
+B_calendar,-6.336037497630305e-06,2,3,0.001528594917437,drop_or_test_interactions,limited: three chronological months,
+C_weather,0.0,0,3,0.0,drop_or_test_interactions,limited: three chronological months,-0.00842519680909574
+D_price,0.0221332287729345,3,3,0.0051306683282645,retain_candidate,limited: three chronological months,-0.0053914989120613654
+E_infrastructure,0.0110478482560071,3,3,0.0551818235338107,drop_or_test_interactions,limited: three chronological months,
+F_spatial,-0.0038504804101321,0,3,4.275616897568095e-12,drop_or_test_interactions,limited: three chronological months,
+G_history,0.2777139436641351,3,3,15.896603313136202,retain_candidate,limited: three chronological months,
+H_regime,0.0046176835826724,2,3,9.945724736137862e-05,drop_or_test_interactions,limited: three chronological months,
+I_quality,0.3855600566510224,3,3,1.4061457109253024,retain_candidate,limited: three chronological months,
+J_activity,0.007353072509144,2,3,0.0309729190798696,drop_or_test_interactions,limited: three chronological months,

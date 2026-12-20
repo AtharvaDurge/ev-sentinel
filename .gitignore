@@ -1,10 +1,54 @@
-Research and stuff/
-data/
-**/build/
-**/results/
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
-**/__pycache__/
-*.joblib
-*.db
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OpenStreetMap and elevation caches
+/build/osm_cache/
+/build/dem_cache/
+/build/world_cache/
+/build/basemap_staging/
+/build/map_browser/
+
+# Raw datasets and research material
+Research and stuff/
+/data/raw/
+/datasets/raw/
+
+# Generated model binaries
+/reports/**/*.joblib
+
+# Compressed project archives
 *.zip
-*.pdf
+*.7z
+*.rar
+
+# Development tools
+.vscode/
+.idea/
+node_modules/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+~$*

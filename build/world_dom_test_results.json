@@ -1,0 +1,39 @@
+{
+  "engine": "Happy DOM simulated document; script injection intercepted and loaded from local disk (not a real browser or file:// validation)",
+  "initial_script_dom_ms": 240,
+  "first_day_dom_ms": 122,
+  "random_zone_hours": 10,
+  "exact_fields_per_row": 4,
+  "saturated_warning": true,
+  "evidence_tabs": 8,
+  "model_metric_combinations": 6,
+  "map_zones": 275,
+  "default_palettes": true,
+  "world_navigation": true,
+  "worldStats": {
+    "zoom": 0.001218127860718867,
+    "clusters": 1,
+    "individualCount": 0,
+    "layer": "world",
+    "palette": "day",
+    "failed": false,
+    "contextLayer": "world",
+    "visibleLabels": 31,
+    "minZoom": 0.001218127860718867
+  },
+  "cityStats": {
+    "zoom": 1,
+    "clusters": 107,
+    "individualCount": 0,
+    "layer": "day_overview",
+    "palette": "day",
+    "failed": false,
+    "contextLayer": "local",
+    "visibleLabels": 9,
+    "minZoom": 0.001218127860718867
+  },
+  "projection_alignment_5_zones_3_zoom_levels": true,
+  "maxProjectionError": 3.864014758846316e-11,
+  "maxRoundtripError": 1.1368683772161603e-13,
+  "console_errors": 0
+}

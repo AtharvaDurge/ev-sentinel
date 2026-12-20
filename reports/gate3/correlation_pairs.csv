@@ -1,0 +1,9 @@
+feature,other,correlation
+holiday_none,day_type_holiday,-0.9999999999999998
+weather_P0,weather_P,0.9997845954207207
+lag2,roll_6_mean,0.9262757212470194
+lag3,roll_6_mean,0.9468471981532927
+roll_6_mean,roll_6_max,0.9074414074933763
+roll_24_mean,roll_168_mean,0.9367683515209333
+roll_24_mean,profile_mean,0.9151608326008345
+roll_168_mean,profile_mean,0.9615365905937788

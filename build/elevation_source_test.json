@@ -1,0 +1,13 @@
+{
+  "files": [
+    "Copernicus_DSM_COG_10_N22_00_E113_00_DEM.tif",
+    "Copernicus_DSM_COG_10_N22_00_E114_00_DEM.tif"
+  ],
+  "valid_fraction": 1.0,
+  "min_m": -16.266237258911133,
+  "max_m": 929.996337890625,
+  "tiles_downloaded": true,
+  "actual_dem_png_smoke_test": true,
+  "terrain_overlay_bytes": 4990559,
+  "mask_scope": "Synthetic full-extent test only; real OSM mask is applied at publication."
+}

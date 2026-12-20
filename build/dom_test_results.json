@@ -1,0 +1,17 @@
+{
+  "engine": "Happy DOM simulated document; script injection intercepted and loaded from local disk (not a real browser or file:// validation)",
+  "initial_script_dom_ms": 57,
+  "first_day_dom_ms": 35,
+  "random_zone_hours": 10,
+  "exact_fields_per_row": 4,
+  "saturated_warning": true,
+  "evidence_tabs": 8,
+  "model_metric_combinations": 6,
+  "map_zones": 275,
+  "default_palettes": true,
+  "schematic_fallback": true,
+  "projection_alignment_5_zones_3_zoom_levels": true,
+  "maxProjectionError": 3.864014758846316e-11,
+  "maxRoundtripError": 1.6077746776921858e-13,
+  "console_errors": 0
+}

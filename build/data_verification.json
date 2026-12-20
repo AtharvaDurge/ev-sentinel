@@ -1,0 +1,20 @@
+{
+  "daily_shards": 240,
+  "zone_hour_rows": 1584000,
+  "all_fields_exact": true,
+  "evidence_csv_rows": {
+    "metrics": 384,
+    "factors": 26,
+    "coverage": 162,
+    "holidays": 16,
+    "odd": 312,
+    "transitions": 5,
+    "saturation": 4,
+    "protocol": 9,
+    "audit": 4,
+    "splits": 8
+  },
+  "training_profiles": 8,
+  "daily_network_rows": 181,
+  "zone_coordinates": 275
+}

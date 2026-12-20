@@ -1,0 +1,9 @@
+horizon,month,streak_threshold,gap_threshold,normal,warning,severe,persistence_count,median_count,ml_count,pooled_radius_pp,daytype_radius_pp
+1,2022-11,24,0.3,ML,daytype_median,daytype_median,0,11209,186791,9.999999403953552,"{""workday"": 11.11111044883728, ""weekend"": 8.33333134651184, ""holiday"": 9.999999403953552}"
+1,2022-12,24,0.3,ML,daytype_median,daytype_median,0,13539,191061,7.099013030529022,"{""workday"": 7.376587390899658, ""weekend"": 6.666666269302368, ""holiday"": 7.099013030529022}"
+1,2023-01,24,0.3,ML,persistence,daytype_median,9413,14166,181021,5.5555559694767,"{""workday"": 5.5555559694767, ""weekend"": 3.8461536169052124, ""holiday"": 7.14285671710968}"
+1,2023-02,24,0.3,ML,persistence,daytype_median,8250,24643,151907,4.255318641662598,"{""workday"": 4.999998211860657, ""weekend"": 4.255318641662598, ""holiday"": 3.443227708339691}"
+24,2022-11,12,0.15,ML,daytype_median,daytype_median,0,33506,164494,15.15151560306549,"{""workday"": 16.06755554676056, ""weekend"": 12.5, ""holiday"": 15.15151560306549}"
+24,2022-12,24,0.3,ML,daytype_median,daytype_median,0,13464,191136,13.028565049171448,"{""workday"": 12.851320207118988, ""weekend"": 13.323947787284851, ""holiday"": 13.028565049171448}"
+24,2023-01,24,0.3,ML,persistence,daytype_median,9555,13100,181945,10.75330674648285,"{""workday"": 10.683965682983398, ""weekend"": 10.942204296588898, ""holiday"": 10.75330674648285}"
+24,2023-02,24,0.3,ML,persistence,daytype_median,8174,24706,151920,9.900146722793579,"{""workday"": 11.628878116607666, ""weekend"": 9.900146722793579, ""holiday"": 8.754360675811768}"

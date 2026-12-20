@@ -1,0 +1,57 @@
+{
+  "archive_sha256": "ac63e3d78124d9a3492c524ca1e2a4257fdfd90f4b36e67696ad00a107245c10",
+  "flat_cells": 89449,
+  "duration_flat_cells": 87149,
+  "total_cells": 1194600,
+  "full_cells": 8816,
+  "full_clean_cells": 3883,
+  "poi_assigned_city": 711095,
+  "poi_total": 712135,
+  "poi_in_model_zones": 484534,
+  "event_zone_changes": [
+    {
+      "start": "2023-01-31",
+      "end": "2023-02-01",
+      "zones_down": 227,
+      "zones_up": 44,
+      "zones_flat": 4,
+      "largest_changes": [
+        "651",
+        "719",
+        "882",
+        "987",
+        "596",
+        "881",
+        "943",
+        "633",
+        "773",
+        "883"
+      ]
+    },
+    {
+      "start": "2022-12-08",
+      "end": "2022-12-09",
+      "zones_down": 60,
+      "zones_up": 214,
+      "zones_flat": 1,
+      "largest_changes": [
+        "598",
+        "682",
+        "690",
+        "895",
+        "983",
+        "982",
+        "576",
+        "975",
+        "844",
+        "585"
+      ]
+    }
+  ],
+  "official_sources": {
+    "2022": "https://www.miit.gov.cn/xwdt/szyw/art/2021/art_7b1476be470e4822981e13042894096a.html",
+    "2023": "https://app.www.gov.cn/govdata/gov/202212/08/495070/article.html",
+    "schools": "https://szeb.sz.gov.cn/home/xxgk/zdlyxxgkzl/ywjy/content/post_9907296.html",
+    "lantern": "https://english.www.gov.cn/news/photos/202302/05/content_WS63dfa8c7c6d0a757729e6633.html"
+  }
+}
