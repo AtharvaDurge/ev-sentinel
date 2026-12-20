@@ -1,0 +1,18 @@
+{
+  "graphNodes": 255704,
+  "graphSegments": 272724,
+  "syntheticRoadTurns": true,
+  "oneWayRejection": true,
+  "disconnectedRejection": true,
+  "realPairs": 275,
+  "mappedRoutes": 272,
+  "unavailable": 3,
+  "directedEdgesValidated": 86452,
+  "alternativeAccessRoutes": 198,
+  "shorterThanNearestOnly": 196,
+  "strictNearestUnavailable": 8,
+  "largeDetoursFlagged": 3,
+  "oppositeCarriagewayAlternatives": 6,
+  "syntheticCarriagewaySelection": true,
+  "differentGradeRejection": true
+}

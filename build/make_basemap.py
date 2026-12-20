@@ -296,6 +296,10 @@ def run(args):
     (OUT/'basemap.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf8')
     p=APP/'js/basemap-manifest.js';temp=p.with_suffix('.tmp')
     temp.write_text('window.EV_BASEMAP='+json.dumps(meta,ensure_ascii=True,separators=(',',':'))+';\n',encoding='utf8');temp.replace(p)
+    from make_road_index import publish
+    publish(meta,elements.values(),APP/'js/road-geometry.js')
+    from make_routing_graph import publish as publish_routing
+    publish_routing(meta,elements.values(),APP/'js/routing-graph.js')
     print(f'Published {size/1e6:.2f} MB in {OUT}. District labels: {meta["district_names"]}')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

@@ -47,3 +47,20 @@ body:has(#workspace:not([hidden])) .drawer{bottom:110px;z-index:7}
 #workspace .map-note{font-size:11px;color:#a9c8c9;margin-top:5px}
 @media(max-width:1050px){#workspace .map-legend{width:272px;padding:10px}.legend-band{gap:3px}.legend-band strong,.legend-band span{font-size:9px}}
 @media(max-width:740px){#workspace .map-legend{width:185px;padding:8px}#workspace #legend-scale.legend-bands{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}.legend-band i{height:6px}#workspace .legend-caption{font-size:9px}#workspace .map-note{font-size:9px}}
+
+/* Complete, scrollable nearby results; retain car origin when inspecting a destination. */
+.nearby-filter{display:flex;gap:8px;margin:12px 0 8px}
+.nearby-filter[hidden]{display:none}
+.nearby-filter label{flex:1;min-width:0;font-size:11px;color:var(--muted)}
+.nearby-filter select{width:100%;display:block;margin-top:3px;background:#172b30;color:var(--ink);border:1px solid #496368;padding:7px;border-radius:4px;font:inherit}
+#clear-location{margin:0 0 6px;width:100%}
+#nearby-list{max-height:min(40vh,380px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#nearby-list .rank-item{border-left:3px solid var(--zone-colour,transparent);padding-left:9px;gap:8px;text-align:left}
+#nearby-list .rank-item .rank-sub{display:block;white-space:normal;line-height:1.25}
+#nearby-list .rank-item.rank-selected{background:#23434a;outline:1px solid #5de2d0;outline-offset:-1px}
+
+.route-card{border:1px solid #4998e5;background:#142e41;padding:12px;margin:0 0 14px;border-radius:7px;display:grid;gap:5px}
+.route-card strong{font-size:23px;color:#cce9ff;font-family:var(--mono)}
+.route-card small{font-size:11px;color:#c0d9e8;line-height:1.45}
+.route-card .route-tag{font-size:10px;letter-spacing:.08em;color:#8bcaff;font-weight:700}
+.route-card button{justify-self:start;margin-top:3px}

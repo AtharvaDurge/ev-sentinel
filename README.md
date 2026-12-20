@@ -23,7 +23,7 @@ Pick a moment. See what the model *thought* would happen. Then see what *actuall
   </tr>
 </table>
 
-**🚗 Driver:** *Where should I have charged?* Click anywhere on the map and get the five quietest chargers nearby.
+**🚗 Driver:** *Where should I have charged?* Click a mapped road to place your car. Explore every charging zone within a selectable distance radius, sort by distance or predicted busyness, and click a result to locate it and open its forecast.
 
 **🔌 Operator:** *Where was capacity under pressure?* See busy and idle zones across the city, ranked by size.
 
@@ -71,3 +71,17 @@ pipeline/   research code with tests
 reports/    every number shown in the app
 docs/       research notes
 ```
+### Driver map interaction
+- Click a visible mapped motor road in the Shenzhen view; the car snaps to cached OpenStreetMap road geometry. Zoom in to select smaller mapped roads. Off-road clicks are rejected.
+- The default 15 km radius includes all matching zones (not only the quietest). Distances and dotted connectors are straight-line estimates, not routes. Selecting a zone does not move your car.
+- Road geometry is bundled in the app; if regenerating the basemap, the index is generated too. To rebuild it independently from an existing Overpass cache: `python build/make_road_index.py`.
+- The road index covers the road classes included in the original OSM map, not every residential street or driveway; it is not a navigation-grade road network. No live GPS is used.
+
+### Offline road routes
+When a driver places a car on a mapped road and selects a zone, EV Sentinel calculates a road route through the bundled OpenStreetMap road graph. The blue line follows the road geometry; dashed endpoint links denote access gaps to the zone centroid. The nearby list uses straight-line distance, while the selected zone shows road-route distance. This is illustrative historical replay, not turn-by-turn navigation: only the cached road classes are included, current closures/turn restrictions and exact charger entrances are not known. A missing connection is reported rather than inventing a route. Rebuild using `python build/make_routing_graph.py` with the original Overpass cache.
+
+The driver marker scales with the projected road width: a location dot at wide zoom and a compact isometric EV at closer zoom. This is an illustrative marker, not a physical scale or measured vehicle heading.
+
+Routing checks directed road topology and compares nearby destination access points rather than blindly snapping the zone to a single road. Large legal/mapped detours are labelled; exact charger entrances, minor roads and turn restrictions are not present in the cached source. The car stays on its original road.
+
+Driver routing can compare the clicked carriageway with an opposite one-way carriageway of the same named road and grade, within 45 projected metres. A substantially shorter route may assume departure on that other side; the displayed car shifts to that start and the drawer explains the assumption. Use “Keep clicked road side” to prohibit it. No crossing connector is invented. This is not live vehicle heading or legal turn guidance.
