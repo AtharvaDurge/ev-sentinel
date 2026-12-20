@@ -8,7 +8,7 @@ Pick a moment. See what the model *thought* would happen. Then see what *actuall
 
 ![EV Sentinel](docs/screenshots/drivermain.png)
 
-**[Run it](#run-it)** · **[What I found](#what-i-found)** · **[Research notes](docs/RESEARCH_NOTES.md)**
+**[Run it](#run-it)** · **[What I found](#what-i-found)** 
 
 </div>
 
