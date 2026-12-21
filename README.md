@@ -8,7 +8,7 @@
 
 <br />
 
-[**Get started**](#get-started) · [Explore the experience](#the-experience) · [See the model results](#the-numbers-behind-the-map) · [Under the hood](#under-the-hood)
+[**How to run**](#how-to-run) · [Explore the experience](#the-experience) · [See the model results](#the-numbers-behind-the-map) · [Under the hood](#under-the-hood)
 
 <br />
 
@@ -29,6 +29,51 @@
 > A charging dashboard shouldn't just tell you how busy a station is. It should let you explore **where** the congestion was, **when** it might ease, and **how much to trust** the prediction.
 
 EV Sentinel combines machine learning, SQL analytics, geospatial rendering and offline road routing. The result is an interactive reconstruction of Shenzhen's EV charging network—not a static spreadsheet of metrics.
+
+---
+
+## How to run
+
+**The dashboard is ready to run.** All historical replay data, map assets and offline routing files are included. You do not need to install Python, MySQL, or download datasets just to explore the dashboard.
+
+### Option 1 — Download and open (easiest)
+
+1. On this GitHub repository, click **Code → Download ZIP**.
+2. Extract the ZIP into a folder on your computer.
+3. Open the extracted `ev-sentinel-main` folder.
+4. Double-click **`index.html`** to launch EV Sentinel in a modern desktop browser.
+5. Choose **Driver** or **Operator**, select a replay date and time, and click **3D** in the map toolbar.
+
+### Option 2 — Clone using Git
+
+Open CMD, PowerShell or a terminal in the folder where you want the project:
+
+```bash
+git clone https://github.com/AtharvaDurge/ev-sentinel.git
+cd ev-sentinel
+```
+
+Open `index.html` from that folder. On Windows, you can also run:
+
+```cmd
+start index.html
+```
+
+### If the dashboard does not load
+
+Some browsers restrict opening local files. If this happens, use the included local-server launcher (requires [Python](https://www.python.org/downloads/)):
+
+1. Double-click **`Run.cmd`** in the project root and keep the CMD window open.
+2. Visit **[http://127.0.0.1:8765/index.html](http://127.0.0.1:8765/index.html)** in your browser.
+3. Press **Ctrl + C** in the server window when you are finished.
+
+Alternatively, from the project root:
+
+```bash
+python -m http.server 8765 --bind 127.0.0.1 --directory app
+```
+
+> A browser with WebGL support is recommended for 3D mode. The 2D view is available if WebGL is unsupported. MySQL is optional and intended for SQL analytics; the replay itself runs offline. See [advanced setup](#advanced-setup-and-controls) to import the database or reproduce the research.
 
 ---
 
@@ -165,18 +210,7 @@ Rendering and routing stay on the device. Precomputed spatial road tiles, cached
 
 ---
 
-## Get started
-
-The replay data and map assets are already bundled. **No database, API key or Python installation is required for the normal file-based replay.**
-
-```bash
-git clone https://github.com/AtharvaDurge/ev-sentinel.git
-cd ev-sentinel
-```
-
-Open **`index.html`** in a modern desktop browser with WebGL support.
-
-If your browser restricts local file loading, use the Windows launcher `Run.cmd` (requires Python) and visit `http://127.0.0.1:8765/index.html`.
+## Advanced setup and controls
 
 | Action | Control |
 | :--- | :--- |
