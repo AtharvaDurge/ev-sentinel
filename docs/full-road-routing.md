@@ -4,28 +4,19 @@ The previous cached graph had mostly arterial roads and no turn restrictions. A 
 
 ## Windows one-time import
 
-In Command Prompt, in your EV project:
+The app already ships its road graph. Rebuild only if you need to refresh the map.
 
-    python -m pip install "osmium>=3.7,<5"
-    python build\build_full_road_graph.py
+Download the Guangdong OSM PBF from [Geofabrik](https://download.geofabrik.de/asia/china/guangdong.html) if you have not already done so. Keep it in the ignored `tools/build/osm_cache/` directory, or supply the file explicitly.
 
-The importer downloads the official Geofabrik Guangdong OSM PBF, about 169 MB at the time of this update. It checks the published MD5, resumes partial downloads, parses using pyosmium and imports only roads around Shenzhen into the existing map coordinate system.
+From the project root:
 
-If the Python download fails, download the PBF manually from:
+    python -S tools\build\build_full_road_graph.py
 
-https://download.geofabrik.de/asia/china/guangdong.html
+Or with a specific local file:
 
-Then run:
+    python -S tools\build\build_full_road_graph.py --pbf "C:\path\to\guangdong-latest.osm.pbf"
 
-    python build\build_full_road_graph.py --pbf "C:\path\to\guangdong-latest.osm.pbf"
-
-The download is saved in build/osm_cache by default. Keep this large source file out of Git. For example:
-
-    *.osm.pbf
-    *.pbf.part
-    *.pbf.checksum
-
-The script checks for substantial residential/service-road coverage and turn restrictions. It does not replace the routing files until both new files and these checks succeed. Review build/pbf_routing_report.json after successful import: complete_import should be true, with the local segments count and restriction counts reported.
+No third-party PBF parser is needed. The standard-library importer uses the local extract and publishes the graph, road index, road levels and tiles only after its coverage checks pass. Review `tools/build/pbf_routing_report.json` after a successful import.
 
 ## What changes
 
@@ -41,10 +32,10 @@ An imported road graph cannot establish perfect real-world accuracy: the source 
 
 ## Regression tests
 
-    python build\test_pbf_routing.py
-    node build/test_strict_route.mjs
-    node build/test_shortest_path.mjs
-    node build/test_expressway.mjs
-    node build/test_waypoint_regression.mjs
+    python tools\build\test_pbf_routing.py
+    node tools/build/test_strict_route.mjs
+    node tools/build/test_shortest_path.mjs
+    node tools/build/test_expressway.mjs
+    node tools/build/test_waypoint_regression.mjs
 
 The attached results from the original cached graph must not be interpreted as results from the future PBF import. Rerun after successful import.

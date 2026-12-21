@@ -18,11 +18,11 @@ env/
 *.key
 
 # OpenStreetMap and elevation caches
-/build/osm_cache/
-/build/dem_cache/
-/build/world_cache/
-/build/basemap_staging/
-/build/map_browser/
+/tools/build/osm_cache/
+/tools/build/dem_cache/
+/tools/build/world_cache/
+/tools/build/basemap_staging/
+/tools/build/map_browser/
 
 # Raw datasets and research material
 Research and stuff/
@@ -30,7 +30,7 @@ Research and stuff/
 /datasets/raw/
 
 # Generated model binaries
-/reports/**/*.joblib
+/analytics/reports/**/*.joblib
 
 # Compressed project archives
 *.zip

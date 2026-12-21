@@ -14,20 +14,20 @@ Open the existing `index.html` as usual, choose Driver or Operator, and press **
 From the project root, after the existing basemap build has populated the DEM and OSM caches:
 
 ```cmd
-python build\make_3d_assets.py
+python tools\build\make_3d_assets.py
 ```
 
 Requires the same Pillow and NumPy dependencies as the existing basemap builder. For more building coverage, optionally download genuine OSM building ways, then regenerate. This can take a long time, requires internet, and is not required to use the delivered 3D scene:
 
 ```cmd
-python build\make_3d_assets.py --fetch-buildings --endpoint https://overpass-api.de/api/interpreter --tile 0.08
+python tools\build\make_3d_assets.py --fetch-buildings --endpoint https://overpass-api.de/api/interpreter --tile 0.08
 ```
 
 The optional downloader caches successful tiles, retries and splits unsuccessful tiles. Restarting reuses successful downloads. Failed tiles remain missing; no fictional footprints are used. The renderer is capped at 8,000 largest footprints for performance. No online download is performed by the web app. OSM and Copernicus attribution remains visible on the map.
 
 ## Validation
 
-Real Brave browser via file://: verified the initial 3D terrain, both colour palettes, zoom, road placement (nearby list populated), selection/route geometry, route-animation start, operator view and metric columns. GPU FPS and exhaustive bridge/tunnel alignment have not been measured. A later route-height correction changed the terrain interpolation to match the actual triangle mesh, and renders dashed access links separately. Automated WebGL-API-mock validation checks 275 markers, fallback, camera projection, lazy texture loading, view/palette controls and metric columns. See `build/terrain3d_test_results.json`.
+Real Brave browser via file://: verified the initial 3D terrain, both colour palettes, zoom, road placement (nearby list populated), selection/route geometry, route-animation start, operator view and metric columns. GPU FPS and exhaustive bridge/tunnel alignment have not been measured. A later route-height correction changed the terrain interpolation to match the actual triangle mesh, and renders dashed access links separately. Automated WebGL-API-mock validation checks 275 markers, fallback, camera projection, lazy texture loading, view/palette controls and metric columns. See `tools/build/terrain3d_test_results.json`.
 
 The existing replay regression was also run in a DOM simulator: 10 sampled zone-hours × 4 fields, saturated warning, evidence tabs and 2D road selection passed after adjusting its stale car-size assertion from 33 to the current existing renderer's 44-pixel cap. These are not new ML tests; no model was retrained.
 
@@ -40,12 +40,12 @@ The route search now minimizes the mapped road distance plus the actual estimate
 The included graph has 255,716 nodes and 272,736 segments but only nine local-road line segments in the existing cache. The missing residential, unclassified, living-street and service ways explain many apparent detours. To extend the graph and the 2D/3D close-zoom road layers, run from the project root with internet:
 
 ```cmd
-python build\expand_road_network.py --endpoint https://overpass-api.de/api/interpreter --tile 0.08
+python tools\build\expand_road_network.py --endpoint https://overpass-api.de/api/interpreter --tile 0.08
 ```
 
 If the endpoint returns 502 or times out, rerun (successful tiles are reused), optionally with a different compatible Overpass endpoint. The downloader splits failing tiles and preserves successful caches. It rebuilds only the routing graph and map road index; forecasts and SQL files are unaffected. Reload the browser when complete. The additional local roads become visible at close zoom. Downloading can take many minutes and is not necessary for the visual update, but is recommended to improve routing coverage. No claim is made that this resolves all detours: charging zone coordinates are centroids, OSM access/coverage is incomplete and turn restrictions are not encoded.
 
-Validation on the cached network: 272 of 275 zone pairs connected, three unavailable; 252 shorter road paths than the strict nearest-road-only approach. Twelve selected access-point routes independently matched Dijkstra to floating-point tolerance. See build/routing_test_results.json and build/shortest_path_check.json. The regional view and enlarged chargers were inspected in Brave via file://; 2D replay and 3D API regression checks passed.
+Validation on the cached network: 272 of 275 zone pairs connected, three unavailable; 252 shorter road paths than the strict nearest-road-only approach. Twelve selected access-point routes independently matched Dijkstra to floating-point tolerance. See tools/build/routing_test_results.json and tools/build/shortest_path_check.json. The regional view and enlarged chargers were inspected in Brave via file://; 2D replay and 3D API regression checks passed.
 
 ## Strict routing update
 
@@ -55,8 +55,8 @@ A route is withheld from the blue overlay if its projected length exceeds 1.65 t
 
 The included graph was rebuilt using the existing cache: 255,716 nodes, 272,736 segments, 9 local-road display segments, 0 cached turn-restriction relations. The one-time road-network expansion now fetches all modeled street classes and supported turn-restriction relations, using a primary and fallback endpoint and resumable tiles. It stops after repeated failures instead of waiting indefinitely. Run from your actual project folder:
 
-    python build\expand_road_network.py
+    python tools\build\expand_road_network.py
 
 If it stops due to unavailable tiles, run the same command another time. Cached successful tiles are retained, and the output report identifies partial coverage. Node-via restrictions with supported motorcar tags are encoded; via-way/conditional restrictions, exact station entrances, time-dependent access and live conditions are not guaranteed.
 
-Validation: 275 real zone pairs; 272 mapped routes, 3 unavailable. 81 mapped routes met the conservative review threshold. 12 selected access-point shortest paths matched independent Dijkstra; synthetic tests verify an actual shortcut, a forbidden turn, an available legal detour, false crossing rejection, and the review guard. DOM/WebGL API simulation verified that the blue route and Drive route button are withheld until a flagged detour is explicitly inspected. Forecasts and SQL data remain unchanged. See reports under build/.
+Validation: 275 real zone pairs; 272 mapped routes, 3 unavailable. 81 mapped routes met the conservative review threshold. 12 selected access-point shortest paths matched independent Dijkstra; synthetic tests verify an actual shortcut, a forbidden turn, an available legal detour, false crossing rejection, and the review guard. DOM/WebGL API simulation verified that the blue route and Drive route button are withheld until a flagged detour is explicitly inspected. Forecasts and SQL data remain unchanged. See reports under tools/build/.

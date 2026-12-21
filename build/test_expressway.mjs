@@ -1,9 +1,0 @@
-import fs from 'node:fs';import vm from 'node:vm';import path from 'node:path';import assert from 'node:assert/strict';
-const root=path.resolve(import.meta.dirname,'..');globalThis.window=globalThis;
-for(const name of ['routing.js','routing-graph.js'])vm.runInThisContext(fs.readFileSync(path.join(root,'app/js',name),'utf8'));
-const meta=JSON.parse(fs.readFileSync(path.join(root,'app/basemap/basemap.json'),'utf8')),graph=EV_ROUTING.create(EV_ROUTING_DATA,meta),sample=JSON.parse(fs.readFileSync(path.join(root,'build/expressway_samples.json'),'utf8')),zones=JSON.parse(fs.readFileSync(path.join(root,'app/data/zones.json'),'utf8')),R=6378137,[l,b,r,t]=meta.extent_m;
-const proj=(lon,lat)=>[(R*lon*Math.PI/180-l)*meta.width/(r-l),(t-R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)))*meta.height/(t-b)];
-const coords=zones.map(z=>proj(z.longitude,z.latitude));let total=0,better=0,available=0,unavailable=0;
-for(const p of sample.points){const start=proj(...p);if(start[0]<0||start[1]<0||start[0]>meta.width||start[1]>meta.height)continue;const dests=coords.map(p=>({p,d:Math.hypot(p[0]-start[0],p[1]-start[1])})).filter(x=>x.d>10&&x.d<100).sort((a,b)=>a.d-b.d);if(!dests.length)continue;const end=dests[0].p,clicked=graph.route(start,end,{departureMode:'clicked'}),either=graph.route(start,end);total++;if(either.ok){available++;if(either.departureAlternative){better++;assert.ok(!clicked.ok||either.selectionCost<=clicked.selectionCost+1e-6);assert.ok(either.departureOffset<=45)}}else unavailable++}
-const result={road:sample.road,source:'Sampled cached OSM motorway geometry, not the exact screenshot position',total,available,unavailable,improvedByOppositeCarriageway:better};
-assert.ok(total>=20);fs.writeFileSync(path.join(root,'build/expressway_test_results.json'),JSON.stringify(result,null,2));console.log(result);

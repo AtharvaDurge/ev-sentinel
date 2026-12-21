@@ -5,7 +5,7 @@ The city-wide view uses screen-space clusters, with counts indicating the number
 The road index is now partitioned into 3,797 precomputed tiles (524,593 segments, checked exactly against the original index). Tile geometry is decoded and built progressively, then cached in GPU buffers; no whole-network scan occurs in 3D on zoom. Only visible terrain chunks are drawn at street zoom; the original terrain data and routing topology remain unchanged. Rendering resolution adapts during camera movement and recovers when still. Graph construction and path search execute in a Blob Web Worker when browser policy allows. A synchronous fallback remains for browsers that block workers. Rapid route selection supersedes queued requests.
 
 The update includes road-tiles.js, generated from the installed road geometry. Future full PBF rebuilds also regenerate the tiles. To regenerate separately:
-    python -S build/make_road_tiles.py
+    python -S tools/build/make_road_tiles.py
 
 ## Validation
 - Real Chrome WebGL (software graphics) browser run: 138 overview markers/groups for 271 visible zones, no 3D marker vertices at overview.

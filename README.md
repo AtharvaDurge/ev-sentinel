@@ -78,7 +78,7 @@ The primary model is scikit-learn's **Histogram Gradient Boosting Regressor**, l
 | **Primary ML model** | **2.524** | **5.777** |
 | Experimental adaptive selector | 2.695 | 5.876 |
 
-<sub>MAE in occupancy percentage points, pooled across 729,184 clean test rows per horizon over four chronological monthly folds. Lower is better. [Full results](reports/gate4/RESULTS.md) · [Numerical audit](reports/gate4/PRIMARY_REVISION.md).</sub>
+<sub>MAE in occupancy percentage points, pooled across 729,184 clean test rows per horizon over four chronological monthly folds. Lower is better. [Full results](analytics/reports/gate4/RESULTS.md) · [Numerical audit](analytics/reports/gate4/PRIMARY_REVISION.md).</sub>
 
 The primary model reduces error by **14.6%** against the latest-observation baseline at 1 hour and **8.0%** against the strongest tested simple 24-hour baseline.
 
@@ -89,7 +89,7 @@ The primary model reduces error by **14.6%** against the latest-observation base
 - The adaptive selector and saturation classifier did not justify replacing the standalone model.
 - Nominal 90% forecast intervals cover about **89.5%** and **89.4%** of clean observations at 1 and 24 hours respectively, but coverage degrades sharply near saturation. Uncertainty is shown rather than hidden.
 
-[Read the research methodology](docs/methodology.md) · [Factor analysis](reports/gate3/RESULTS.md)
+[Read the research methodology](docs/methodology.md) · [Factor analysis](analytics/reports/gate3/RESULTS.md)
 
 ---
 
@@ -148,7 +148,7 @@ flowchart LR
 
 Rendering and routing stay on the device. Precomputed spatial road tiles, cached geometry, terrain culling, marker clustering and a background routing worker reduce work during camera motion and path selection. The worker has a synchronous fallback if browser policy blocks it.
 
-**Routing snapshot:** 512,400 nodes · 552,315 graph segments · 4,575 forbidden turn pairs · 77 forbidden sequences. [Import report](build/pbf_routing_report.json) · [3D performance](docs/3d-performance.md) · [Road levels](docs/grade-separated-roads.md).
+**Routing snapshot:** 512,400 nodes · 552,315 graph segments · 4,575 forbidden turn pairs · 77 forbidden sequences. [Import report](tools/build/pbf_routing_report.json) · [3D performance](docs/3d-performance.md) · [Road levels](docs/grade-separated-roads.md).
 
 ### Technology stack
 
@@ -195,18 +195,18 @@ If your browser restricts local file loading, use the Windows launcher `Run.cmd`
 Start your local MySQL 8 server, then run from the repository root:
 
 ```cmd
-scripts\Setup_MySQL.cmd
+tools\scripts\Setup_MySQL.cmd
 ```
 
 For the original six-month source archive as well:
 
 ```cmd
-scripts\Setup_MySQL.cmd --archive "C:\path\UrbanEV-authors-processed-data.zip"
+tools\scripts\Setup_MySQL.cmd --archive "C:\path\UrbanEV-authors-processed-data.zip"
 ```
 
 Enter your existing MySQL password at the prompt. It is not saved in the repository.
 
-Open [database/analysis.sql](database/analysis.sql) in MySQL Workbench. The schema includes **792,000 replay observations** and **1,584,000 forecast rows** across both horizons. The optional raw archive adds 1,194,600 source zone-hours.
+Open [analytics/database/analysis.sql](analytics/database/analysis.sql) in MySQL Workbench. The schema includes **792,000 replay observations** and **1,584,000 forecast rows** across both horizons. The optional raw archive adds 1,194,600 source zone-hours.
 
 For example, find the five quietest predicted zones at a particular replay moment:
 
@@ -219,7 +219,7 @@ ORDER BY predicted_occupancy
 LIMIT 5;
 ```
 
-The tested SQL round-trip regenerated all 250 compiled JavaScript data files byte-for-byte, without changing the original model results. [Database guide](docs/database.md) · [SQL validation](database/validation.json).
+The tested SQL round-trip regenerated all 250 compiled JavaScript data files byte-for-byte in the original validation, without changing the original model results. The later folder reorganization only changed the evidence source path labels. [Database guide](docs/database.md) · [SQL validation](analytics/database/validation.json).
 
 </details>
 
@@ -243,15 +243,20 @@ Use the original UrbanEV source archive and the [research reproduction guide](do
 
 ```text
 ev-sentinel/
-├── app/          Interactive replay, map assets and frozen data
-├── pipeline/     Data audits, machine learning and research tests
-├── database/     MySQL schema, import/export, SQL analysis
-├── build/        Map and data compilers, routing graph, validation
-├── reports/      Forecast metrics, ablations and numerical audits
-├── docs/         Methodology, screenshots and technical guides
-├── scripts/      Windows setup launchers
-├── Run.cmd       Optional local server
-└── index.html    Application entry point
+├── app/                 Interactive replay, 3D map and frozen data
+├── analytics/
+│   ├── pipeline/        Data audits, forecasting and research tests
+│   ├── database/        MySQL schema, import/export and SQL analysis
+│   └── reports/         Forecast metrics, ablations and audits
+├── tools/
+│   ├── build/           Map and data compilers, routing and validation
+│   └── scripts/         Windows setup launchers
+├── docs/                Methodology, screenshots and technical guides
+├── .gitignore
+├── README.md
+├── Run.cmd              Optional local server
+├── index.html           Application entry point
+└── requirements.txt
 ```
 
 ## Scope & attribution

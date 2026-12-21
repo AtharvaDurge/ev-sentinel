@@ -6,13 +6,13 @@ This patch replaces only routing/UI code and the road downloader. It does not ch
 
 Open Command Prompt in the EV project directory:
 
-    python build\expand_road_network.py --tile 0.06 --timeout 90
+    python tools\build\expand_road_network.py --tile 0.06 --timeout 90
 
-This downloads OSM residential, unclassified, living-street, service, and major road ways, plus turn relations, into build/osm_cache. It resumes saved tiles and keeps the old graph if any required tiles fail. Run the same command again after a failure. It writes app/js/routing-graph.js and app/js/road-geometry.js only after validating local-road coverage. Internet is needed only for this rebuild; the resulting app works offline.
+This downloads OSM residential, unclassified, living-street, service, and major road ways, plus turn relations, into tools/build/osm_cache. It resumes saved tiles and keeps the old graph if any required tiles fail. Run the same command again after a failure. It writes app/js/routing-graph.js and app/js/road-geometry.js only after validating local-road coverage. Internet is needed only for this rebuild; the resulting app works offline.
 
 If the main endpoint fails, try:
 
-    python build\expand_road_network.py --tile 0.06 --timeout 90 --endpoint https://overpass.private.coffee/api/interpreter --fallback https://overpass-api.de/api/interpreter
+    python tools\build\expand_road_network.py --tile 0.06 --timeout 90 --endpoint https://overpass.private.coffee/api/interpreter --fallback https://overpass-api.de/api/interpreter
 
 Do not switch tile size mid-run unless necessary, as tile cache filenames depend on bounds. Expected runtime depends on Overpass and connectivity.
 
@@ -29,9 +29,9 @@ Do not switch tile size mid-run unless necessary, as tile cache filenames depend
 
 From the project root with Node installed:
 
-    node build/test_strict_route.mjs
-    node build/test_shortest_path.mjs
-    node build/test_expressway.mjs
-    node build/test_waypoint_regression.mjs
+    node tools/build/test_strict_route.mjs
+    node tools/build/test_shortest_path.mjs
+    node tools/build/test_expressway.mjs
+    node tools/build/test_waypoint_regression.mjs
 
 Included test JSON was generated on the incomplete pre-rebuild graph, not the future download. 3D test uses a simulated DOM/WebGL API; it is not a real GPU test.

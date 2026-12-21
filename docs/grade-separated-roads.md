@@ -12,7 +12,7 @@ The existing offline routing graph is preserved. The grade metadata is generated
 ## Regeneration
 
 The new full PBF builder writes all three road assets together. For the existing graph, regenerate grade metadata alone using:
-    python -S build/make_road_levels.py
+    python -S tools/build/make_road_levels.py
 or supply --pbf with the same extract used for routing. Export fails before publishing if the node/edge arrays do not match. The app warns when the grade file is missing.
 
 ## Checks

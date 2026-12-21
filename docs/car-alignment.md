@@ -6,4 +6,4 @@
 - Estimated widths depend on road class, not measured lane geometry. Before a route is selected the heading is an axis of the selected segment, not a validation of permitted travel direction. Terrain and grade heights are schematic.
 - Existing routing graph and datasets are unchanged.
 
-Verification: JavaScript syntax checks plus Chrome WebGL checks of mapped-road clicks, close and wide zoom, camera orbit, and initial route heading. See build/car_alignment_check.json. This is not a validation of every mapped road or a performance benchmark.
+Verification: JavaScript syntax checks plus Chrome WebGL checks of mapped-road clicks, close and wide zoom, camera orbit, and initial route heading. See tools/build/car_alignment_check.json. This is not a validation of every mapped road or a performance benchmark.

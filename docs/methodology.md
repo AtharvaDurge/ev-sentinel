@@ -12,10 +12,10 @@ Final standalone ML models are fitted on all eligible clean training rows. Hyper
 
 - Gate 2: flatlines, capacity censoring, holidays, calendar-adjusted demand changes and anomaly audits.
 - Gate 3: factor ablations, permutation importance, held-out zones, baselines and zone profile clustering.
-- Gate 4: expanding-month evaluation at two horizons, full-row final training, prediction intervals and an adaptive comparison. A controlled precision correction is documented in `reports/gate4/PRIMARY_REVISION.md`.
+- Gate 4: expanding-month evaluation at two horizons, full-row final training, prediction intervals and an adaptive comparison. A controlled precision correction is documented in `analytics/reports/gate4/PRIMARY_REVISION.md`.
 - App: the standalone ML point forecasts and intervals are the primary immutable replay values. The adaptive selector remains an experiment. The saturation classifier is rejected. Retrospective flags and observed outcomes are distinct from forecast-time features.
 
-See the actual result tables and original historical notes for precise details and source references: [Gate 3 results](../reports/gate3/RESULTS.md), [Gate 4 results](../reports/gate4/RESULTS.md), [final audit](../reports/gate4/PRIMARY_REVISION.md), [archive](archive/README_before_reorganization.md).
+See the actual result tables and original historical notes for precise details and source references: [Gate 3 results](../analytics/reports/gate3/RESULTS.md), [Gate 4 results](../analytics/reports/gate4/RESULTS.md), [final audit](../analytics/reports/gate4/PRIMARY_REVISION.md), [archive](archive/README_before_reorganization.md).
 
 ## Optional research reproduction
 
@@ -23,15 +23,15 @@ Use Python 3.12; the original UrbanEV archive is required. The app does not requ
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m unittest discover -s pipeline -p "test_gate*.py" -v
-python pipeline/gate2.py --archive "C:/path/UrbanEV-main.zip"
-python pipeline/gate3.py --archive "C:/path/UrbanEV-main.zip"
-python pipeline/gate4.py --archive "C:/path/UrbanEV-main.zip"
-python pipeline/gate4_diagnose.py --archive "C:/path/UrbanEV-main.zip"
-python pipeline/gate4_primary.py --archive "C:/path/UrbanEV-main.zip"
-python pipeline/summarize_gate4.py
-python build/make_data_js.py
-python build/verify_data.py
+python -m unittest discover -s analytics/pipeline -p "test_gate*.py" -v
+python analytics/pipeline/gate2.py --archive "C:/path/UrbanEV-main.zip"
+python analytics/pipeline/gate3.py --archive "C:/path/UrbanEV-main.zip"
+python analytics/pipeline/gate4.py --archive "C:/path/UrbanEV-main.zip"
+python analytics/pipeline/gate4_diagnose.py --archive "C:/path/UrbanEV-main.zip"
+python analytics/pipeline/gate4_primary.py --archive "C:/path/UrbanEV-main.zip"
+python analytics/pipeline/summarize_gate4.py
+python tools/build/make_data_js.py
+python tools/build/verify_data.py
 ```
 
 These computations can take considerable time. Run on a separate working copy if you need to preserve the original frozen replay exports and result files. The older README in `docs/archive/` is retained as a historical record; some instructions describe earlier, superseded project versions.

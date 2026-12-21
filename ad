@@ -1,9 +1,0 @@
-README.md
-build/make_data_js.py
-database/analysis.sql
-database/manage.py
-database/requirements.txt
-database/schema.sql
-database/validation.json
-docs/database.md
-scripts/Setup_MySQL.cmd
