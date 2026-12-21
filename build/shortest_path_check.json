@@ -1,0 +1,7 @@
+{
+  "checked": 12,
+  "independentDijkstra": "shortest directed path between selected access points with forbidden turn sequences",
+  "maximumErrorMapUnits": 5.684341886080802e-14,
+  "restriction_patterns": 4652,
+  "scope": "Mapped graph only; no guarantee for omitted roads or unsupported restrictions."
+}

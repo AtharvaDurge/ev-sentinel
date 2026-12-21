@@ -22,7 +22,7 @@ function roadIndex(meta){
  arrays.forEach((arr,kind)=>{for(let i=0;i<arr.length;i+=4){let x=arr[i]/q,y=arr[i+1]/q,a=arr[i+2]/q,b=arr[i+3]/q;
   for(let col=Math.floor(Math.min(x,a)/cell);col<=Math.floor(Math.max(x,a)/cell);col++)for(let row=Math.floor(Math.min(y,b)/cell);row<=Math.floor(Math.max(y,b)/cell);row++){let key=col+','+row;if(!grid.has(key))grid.set(key,[]);grid.get(key).push([kind,i])}
  }});
- return {nearest(x,y,tol,minor){let best=null,d2=tol*tol;for(let col=Math.floor((x-tol)/cell);col<=Math.floor((x+tol)/cell);col++)for(let row=Math.floor((y-tol)/cell);row<=Math.floor((y+tol)/cell);row++)for(const [kind,i] of grid.get(col+','+row)||[]){if(kind&&!minor)continue;let arr=arrays[kind],ax=arr[i]/q,ay=arr[i+1]/q,dx=arr[i+2]/q-ax,dy=arr[i+3]/q-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),px=ax+t*dx,py=ay+t*dy,dist=(px-x)**2+(py-y)**2;if(dist<=d2){best=[px,py];best.kind=kind;d2=dist}}return best}};
+ return {drawLocal(ctx,x0,y0,x1,y1,project,layer=2){if(!arrays[layer])return;const seen=new Set();ctx.beginPath();for(let col=Math.floor(x0/cell);col<=Math.floor(x1/cell);col++)for(let row=Math.floor(y0/cell);row<=Math.floor(y1/cell);row++)for(const [kind,i] of grid.get(col+','+row)||[]){if(kind!==layer||seen.has(i))continue;seen.add(i);const a=arrays[layer],p=project(a[i]/q,a[i+1]/q),b=project(a[i+2]/q,a[i+3]/q);ctx.moveTo(...p);ctx.lineTo(...b)}ctx.stroke()},nearest(x,y,tol,minor){let best=null,d2=tol*tol;for(let col=Math.floor((x-tol)/cell);col<=Math.floor((x+tol)/cell);col++)for(let row=Math.floor((y-tol)/cell);row<=Math.floor((y+tol)/cell);row++)for(const [kind,i] of grid.get(col+','+row)||[]){if(kind>(minor===true?2:Number(minor)))continue;let arr=arrays[kind],ax=arr[i]/q,ay=arr[i+1]/q,dx=arr[i+2]/q-ax,dy=arr[i+3]/q-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),px=ax+t*dx,py=ay+t*dy,dist=(px-x)**2+(py-y)**2;if(dist<=d2){best=[px,py];best.kind=kind;d2=dist}}return best}};
 }
 function create({zones,stage,canvas,background,callbacks}){
 const meta=window.EV_BASEMAP?.available&&window.EV_BASEMAP.projection==='EPSG:3857'?window.EV_BASEMAP:fallbackMeta(zones);
@@ -38,14 +38,21 @@ const note=document.getElementById('basemap-note'),attribution=document.getEleme
 let domain=[0,10000],metric='busy',activeBands=legendBands(metric,domain);const col=value=>activeBands[value>=activeBands[3].min?3:value>=activeBands[2].min?2:value>=activeBands[1].min?1:0].colour;
 function worldToScreen(x,y){return [transform.x+(left+x*fit)*transform.k,transform.y+(top+y*fit)*transform.k]}
 function screenToWorld(x,y){return [((x-transform.x)/transform.k-left)/fit,((y-transform.y)/transform.k-top)/fit]}
+function snapWorld(wx,wy,tolerance,local=false){
+ if(!roadChecked){roads=roadIndex(meta);roadChecked=true}
+ if(!roads||failed||wx<0||wx>meta.width||wy<0||wy>meta.height)return null;
+ const tol=Math.min(Math.max(tolerance,30*meta.width/(meta.extent_m[2]-meta.extent_m[0])),150*meta.width/(meta.extent_m[2]-meta.extent_m[0]));
+ const p=roads.nearest(wx,wy,tol,local?2:1);if(!p)return null;
+ const geo=unproject(meta,...p);carPick={geo,kind:p.kind||0};return geo;
+}
 function snapRoad(x,y){
  if(!roadChecked){roads=roadIndex(meta);roadChecked=true}
  if(!roads||failed||transform.k<1)return null;
  const [wx,wy]=screenToWorld(x,y);
  if(wx<0||wx>meta.width||wy<0||wy>meta.height)return null;
  // Allow a small pointer hit tolerance, capped at about 150 projected metres.
- const tol=Math.min(7/(fit*transform.k),150*meta.width/(meta.extent_m[2]-meta.extent_m[0]));
- const p=roads.nearest(wx,wy,tol,transform.k>=meta.detail_threshold);
+ const tol=Math.min(Math.max(7/(fit*transform.k),30*meta.width/(meta.extent_m[2]-meta.extent_m[0])),150*meta.width/(meta.extent_m[2]-meta.extent_m[0]));
+ const p=roads.nearest(wx,wy,tol,transform.k>=3?2:transform.k>=meta.detail_threshold?1:0);
  if(!p)return null;const geo=unproject(meta,...p);carPick={geo,kind:p.kind||0};return geo;
 }
 // Original isometric icons. Screen-space sizes stay stable as the map is panned.
@@ -63,7 +70,7 @@ function carMetrics(k,f,kind=0){
 }
 function drawCar(){
  if(!nearPoint)return;
- const [x,y]=worldToScreen(...(route?.ok&&route.departureAlternative?route.points[0]:project(meta,...nearPoint)));
+ const [x,y]=worldToScreen(...(route?.ok?route.points[0]:project(meta,...nearPoint)));
  if(x<-48||y<-58||x>W+48||y>H+48)return;
  const m=carMetrics(transform.k,fit,carRoadKind);
  ctx.save();ctx.translate(x,y);
@@ -213,19 +220,28 @@ function makeGroups(){if(transform.k>=2.2){individualCount=zones.length;lastGrou
 const cells=new Map(),bin=47;points.forEach((p,i)=>{const px=p[0]*fit*transform.k,py=p[1]*fit*transform.k,q=Math.round(px/bin),r=Math.round((py-(q%2)*bin/2)/bin),key=q+','+r;let a=cells.get(key);if(!a)cells.set(key,a={x:0,y:0,ids:[],v:0,ports:0});a.x+=p[0];a.y+=p[1];a.ids.push(i);a.v+=values[i];a.ports+=zones[i].ports});individualCount=0;lastGroups=cells.size;return Array.from(cells.values(),a=>{const n=a.ids.length,[x,y]=worldToScreen(a.x/n,a.y/n);return {i:n===1?a.ids[0]:null,x,y,r:n===1?rad(zones[a.ids[0]].ports):Math.min(23,10+Math.sqrt(n)*3),ids:a.ids,v:a.v/n}})}
 function selectedRouteVisible(){return nearPoint&&selected!==null&&route?.ok&&route.zone===selected}
 function drawRoute(){
+ if(nearPoint&&route&&!route.ok&&!route.loading&&route.zone===selected&&route.origin&&route.destination){
+ ctx.save();ctx.setLineDash([6,7]);ctx.lineWidth=2;ctx.strokeStyle=palette==='day'?'#596b76':'#b6c9d2';ctx.beginPath();ctx.moveTo(...worldToScreen(...route.origin));ctx.lineTo(...worldToScreen(...route.destination));ctx.stroke();ctx.restore();return;
+ }
  if(!selectedRouteVisible())return;
  const pp=route.points.map(p=>worldToScreen(...p));if(pp.length<2)return;
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
  function trace(){ctx.beginPath();ctx.moveTo(...pp[0]);for(const p of pp.slice(1))ctx.lineTo(...p)}
  // White casing with blue core reads clearly over both day and night roads.
  trace();ctx.strokeStyle='#f1fbff';ctx.lineWidth=8;ctx.stroke();
- trace();ctx.strokeStyle='#208bff';ctx.lineWidth=4.5;ctx.stroke();
- const car=worldToScreen(...(route.departureAlternative?route.points[0]:route.origin)),dest=worldToScreen(...route.destination);
+ trace();ctx.strokeStyle=route.routeUncertain?'#e99a2c':'#208bff';ctx.lineWidth=4.5;ctx.stroke();
+ // Direction arrows follow the actual polyline, including one-way interchange ramps.
+ const total=pp.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-pp[i][0],p[1]-pp[i][1]),0),spacing=Math.max(68,total/150);
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();let next=spacing/2,travel=0;
+ for(let i=1;i<pp.length;i++){const a=pp[i-1],b=pp[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)continue;const ux=dx/len,uy=dy/len;
+  while(next<=travel+len&&next<total-24){const x=a[0]+ux*(next-travel),y=a[1]+uy*(next-travel);if(x>=-12&&x<=W+12&&y>=-12&&y<=H+12){ctx.moveTo(x-ux*4-uy*2.2,y-uy*4+ux*2.2);ctx.lineTo(x,y);ctx.lineTo(x-ux*4+uy*2.2,y-uy*4-ux*2.2)}next+=spacing}travel+=len}
+ ctx.stroke();
+ const car=pp[0],dest=worldToScreen(...route.destination);
  ctx.setLineDash([6,4]);ctx.lineWidth=2.3;ctx.strokeStyle=palette==='day'?'#125c89':'#b9edff';
  for(const [a,b] of [[car,pp[0]],[pp.at(-1),dest]]){if(Math.hypot(a[0]-b[0],a[1]-b[1])>2){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}}
  ctx.setLineDash([]);
  if(Math.hypot(pp.at(-1)[0]-dest[0],pp.at(-1)[1]-dest[1])>8){
-  ellipse(ctx,pp.at(-1)[0],pp.at(-1)[1],4.5,4.5,'#208bff','#fff',1.7);
+  ellipse(ctx,pp.at(-1)[0],pp.at(-1)[1],4.5,4.5,route.routeUncertain?'#e99a2c':'#208bff','#fff',1.7);
  }
  ctx.restore();
 }
@@ -238,6 +254,7 @@ function focusRoute(r){
  sel.interrupt();sel.transition().duration(500).call(behavior.transform,d3.zoomIdentity.translate(cx-(x0+x1)/2*k,cy-(y0+y1)/2*k).scale(k));
 }
 function draw(t){if(!visible)return;if(baseDirty){backgroundDraw();baseDirty=false}groups=makeGroups();if(zoomValue)zoomValue.textContent=transform.k<.018?'World':transform.k<.14?'Region':transform.k<.65?'City area':transform.k.toFixed(1)+'x';if(measure){if(measure.prev!==null)measure.intervals.push(t-measure.prev);measure.prev=t}if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+if(transform.k>=3&&window.EV_ROADS?.segments?.[2]){if(!roadChecked){roads=roadIndex(meta);roadChecked=true}let a=screenToWorld(0,0),b=screenToWorld(W,H);ctx.save();ctx.lineCap='round';const daylight=palette==='day',colors=daylight?['#f4f8f2','#e8f0ea','#e0e9e4']:['#91a9a5','#789391','#607d7b'];for(const layer of [2,1,0]){ctx.strokeStyle=colors[layer];ctx.lineWidth=[1.8,1.35,.85][layer];roads?.drawLocal(ctx,...a,...b,worldToScreen,layer)}ctx.restore()}
 if(nearPoint&&nearby.length&&selected===null){
  const a=worldToScreen(...project(meta,...nearPoint)),day=palette==='day';
  ctx.save();ctx.lineCap='round';
@@ -281,7 +298,7 @@ function measureStart(){measure={prev:null,intervals:[]};schedule()}
 function measureStop(){const a=measure?.intervals||[];measure=null;const elapsed=d3.sum(a);return {frames:a.length,elapsed_ms:elapsed,fps:elapsed?a.length*1000/elapsed:null,p95_frame_ms:a.length?d3.quantile(a.slice().sort(d3.ascending),.95):null}}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
 note.hidden=!!meta.available;attribution.hidden=true;
-return {meta,points,zoneCount:zones.length,setPalette,update,activate,reset,worldView,zoomBy,focusZone,focusRoute,snapRoad,hoverNearby:i=>{nearHover=i;schedule()},measureStart,measureStop,worldToScreen,screenToWorld,project:(lon,lat)=>project(meta,lon,lat),stats:()=>({zoom:transform.k,clusters:lastGroups,individualCount,markerStyle:markerStyle(),carMarker:nearPoint?carMetrics(transform.k,fit,carRoadKind):null,layer:readyKey,palette,failed,contextLayer,visibleLabels,minZoom}),hoverZone:i=>{hovered=i;schedule()},debugZoom:(k,x=0,y=0)=>{sel.call(behavior.transform,d3.zoomIdentity.translate(x,y).scale(k));groups=makeGroups();schedule()}};
+return {meta,points,zoneCount:zones.length,setPalette,update,activate,reset,worldView,zoomBy,focusZone,focusRoute,snapRoad,snapWorld,hoverNearby:i=>{nearHover=i;schedule()},measureStart,measureStop,worldToScreen,screenToWorld,project:(lon,lat)=>project(meta,lon,lat),stats:()=>({zoom:transform.k,clusters:lastGroups,individualCount,markerStyle:markerStyle(),carMarker:nearPoint?carMetrics(transform.k,fit,carRoadKind):null,layer:readyKey,palette,failed,contextLayer,visibleLabels,minZoom}),hoverZone:i=>{hovered=i;schedule()},debugZoom:(k,x=0,y=0)=>{sel.call(behavior.transform,d3.zoomIdentity.translate(x,y).scale(k));groups=makeGroups();schedule()}};
 }
 window.EV_MAP={create,project,unproject,fallbackMeta,legendBands,markerColour,detailOpacity};
 })();

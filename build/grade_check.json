@@ -1,0 +1,23 @@
+{
+  "gradeSegments": 31493,
+  "counts": {
+    "1": 20630,
+    "2": 5124,
+    "3": 1389,
+    "4": 229,
+    "5": 29,
+    "-1": 3404,
+    "-3": 326,
+    "-2": 302,
+    "-4": 60
+  },
+  "checked": 20,
+  "checkedSegments": 5213,
+  "bridgeSegmentsOnTestRoutes": 425,
+  "interchangeElevated": 16,
+  "interchangeMaxLevel": 2,
+  "interchangeBacktracking": 0,
+  "graphEdgeIdsAndDirections": "verified",
+  "explicitPickedEdge": true,
+  "note": "Height is schematic from OSM layer tags, not measured deck elevation."
+}

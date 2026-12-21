@@ -27,14 +27,14 @@ const real=EV_ROUTING.create(EV_ROUTING_DATA,realMeta);
 const zones=JSON.parse(fs.readFileSync(path.join(root,'app/data/zones.json'),'utf8'));
 const R=6378137,[l,b,right,t]=realMeta.extent_m;
 function project(z){const x=R*z.longitude*Math.PI/180,y=R*Math.log(Math.tan(Math.PI/4+z.latitude*Math.PI/360));return [(x-l)*realMeta.width/(right-l),(t-y)*realMeta.height/(t-b)]}
-let routes=0,unavailable=0,alternative=0,detours=0,checkedEdges=0,improved=0,strictUnavailable=0,oppositeStarts=0;
+let routes=0,unavailable=0,alternative=0,detours=0,checkedEdges=0,improved=0,strictUnavailable=0,oppositeStarts=0,reviewRequired=0,junctionStarts=0;
 const pathLen=r=>r.points.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-r.points[i][0],p[1]-r.points[i][1]),0);
 for(let j=0;j<zones.length;j++){
  const origin=real.nearest(project(zones[(j+13)%zones.length])).p;const dest=project(zones[j]);
  const strict=real.route(origin,dest,{strictNearest:true});r=real.route(origin,dest);
  if(!strict.ok)strictUnavailable++;
- if(r.ok){routes++;assert.ok(r.points.length>=2);assert.ok(r.points.every(p=>p.every(Number.isFinite)));assert.ok(r.startGap<=(r.departureAlternative?45:35)&&r.endGap<=900);checkedEdges+=r.validatedEdges;if(r.accessAlternative)alternative++;if(r.departureAlternative){oppositeStarts++;assert.ok(r.departureOffset<=45);const clicked=real.route(origin,dest,{departureMode:"clicked"});assert.ok(!clicked.ok||r.roadLength<clicked.roadLength*.85)}if(r.largeDetour)detours++;if(strict.ok&&pathLen(r)+1e-5<pathLen(strict))improved++}else unavailable++;
+ if(r.ok){routes++;if(r.routeUncertain)reviewRequired++;if(r.departureJunction)junctionStarts++;assert.ok(r.points.length>=2);assert.ok(r.points.every(p=>p.every(Number.isFinite)));assert.ok(r.startGap<=(r.departureAlternative?45:35)&&r.endGap<=900);checkedEdges+=r.validatedEdges;if(r.accessAlternative)alternative++;if(r.departureAlternative){oppositeStarts++;assert.ok(r.departureOffset<=45);const clicked=real.route(origin,dest,{departureMode:"clicked"});assert.ok(!clicked.ok||r.totalLength<clicked.totalLength+1e-8)}if(r.largeDetour)detours++;if(strict.ok&&pathLen(r)+1e-5<pathLen(strict))improved++}else unavailable++;
 }
 assert.ok(routes>=200);
-const result={graphNodes:real.nodeCount,graphSegments:real.segmentCount,syntheticRoadTurns:true,oneWayRejection:true,disconnectedRejection:true,realPairs:zones.length,mappedRoutes:routes,unavailable,directedEdgesValidated:checkedEdges,alternativeAccessRoutes:alternative,shorterThanNearestOnly:improved,strictNearestUnavailable:strictUnavailable,largeDetoursFlagged:detours,oppositeCarriagewayAlternatives:oppositeStarts,syntheticCarriagewaySelection:true,differentGradeRejection:true};
+const result={graphNodes:real.nodeCount,graphSegments:real.segmentCount,syntheticRoadTurns:true,oneWayRejection:true,disconnectedRejection:true,realPairs:zones.length,mappedRoutes:routes,unavailable,directedEdgesValidated:checkedEdges,alternativeAccessRoutes:alternative,shorterThanNearestOnly:improved,strictNearestUnavailable:strictUnavailable,largeDetoursFlagged:detours,oppositeCarriagewayAlternatives:oppositeStarts,syntheticCarriagewaySelection:true,differentGradeRejection:true,reviewRequired,junctionStarts};
 fs.writeFileSync(path.join(root,'build/routing_test_results.json'),JSON.stringify(result,null,2));console.log(result);

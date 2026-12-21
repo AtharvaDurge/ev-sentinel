@@ -89,3 +89,8 @@ docs/       research notes
 - A historical replay, not a live station finder.
 - One city, six months, one Spring Festival. Read holiday results as hints.
 - "Occupancy" means busy ports, not how many people wanted to charge.
+## 3D terrain mode
+
+Select **3D** in the map toolbar to explore Shenzhen's real elevation with an orbit camera, charging-zone models, a green EV, route animation and operator metric columns. The original **2D** map remains available. No model results or replay dates have changed.
+
+[3D controls, terrain sources, optional building download and validation](docs/3d-map.md)

@@ -3,12 +3,14 @@ No network required when the original Overpass cache is present.
 """
 import argparse, base64, json, math, struct
 from pathlib import Path
+from make_routing_graph import drivable
 
 ROOT=Path(__file__).resolve().parents[1]
 R=6378137
 Q=8
 MAJOR={'motorway','trunk','primary','secondary'}
 MINOR={'tertiary'}
+LOCAL={'residential','unclassified','living_street','service'}
 
 def make_index(meta, elements):
     l,b,r,t=meta['extent_m']
@@ -25,17 +27,17 @@ def make_index(meta, elements):
             else:v=min(v,q/p)
             if u>v:return
         return tuple(round(z*Q) for z in (a[0]+u*dx,a[1]+u*dy,a[0]+v*dx,a[1]+v*dy))
-    segments=[set(),set()]
+    segments=[set(),set(),set()]
     for e in elements:
         if e.get('type')!='way':continue
         tags=e.get('tags',{});kind=tags.get('highway','').removesuffix('_link')
-        if kind not in MAJOR|MINOR or tags.get('motor_vehicle') in ('no','private') or tags.get('access') in ('no','private'):continue
+        if kind not in MAJOR|MINOR|LOCAL or not drivable(tags):continue
         geom=e.get('geometry',[])
         for a,c in zip(geom,geom[1:]):
             if not a or not c:continue
             seg=clip(xy(a),xy(c))
             if seg and seg[:2]!=seg[2:]:
-                segments[int(kind in MINOR)].add(min(seg,seg[2:]+seg[:2]))
+                segments[2 if kind in LOCAL else int(kind in MINOR)].add(min(seg,seg[2:]+seg[:2]))
     return {'projection':'EPSG:3857','extent_m':meta['extent_m'],'width':w,'height':h,'quantization':Q,
             'source':'OpenStreetMap contributors (Overpass cached road geometry)','counts':[len(x) for x in segments],
             'segments':[base64.b64encode(b''.join(struct.pack('<4H',*s) for s in sorted(group))).decode('ascii') for group in segments]}
@@ -44,7 +46,7 @@ def publish(meta,elements,output):
     if not sum(data['counts']):raise ValueError('No road segments found')
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text('window.EV_ROADS='+json.dumps(data,separators=(',',':'))+';\n',encoding='utf8')
-    print('Road segments (major, minor):',data['counts'],'bytes:',output.stat().st_size)
+    print('Road segments (major, minor, local):',data['counts'],'bytes:',output.stat().st_size)
     return data
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

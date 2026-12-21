@@ -64,3 +64,18 @@ body:has(#workspace:not([hidden])) .drawer{bottom:110px;z-index:7}
 .route-card small{font-size:11px;color:#c0d9e8;line-height:1.45}
 .route-card .route-tag{font-size:10px;letter-spacing:.08em;color:#8bcaff;font-weight:700}
 .route-card button{justify-self:start;margin-top:3px}
+
+/* Optional WebGL view, below the existing controls and drawers. */
+#workspace #city-3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#workspace #city-3d[hidden],#workspace .behind-3d,.map3d-controls[hidden]{display:none!important}
+#city-3d:active{cursor:grabbing}
+.map3d-controls{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:75px;display:flex;flex-direction:column;gap:5px;padding:8px 10px;background:#14272bef;border:1px solid #446268;border-radius:5px;text-align:center;color:#c5dbdb}
+.map3d-tools{display:flex;gap:5px;justify-content:center}.map3d-tools button{font-size:11px;padding:6px 9px}.map3d-controls small{font:10px var(--mono)}
+@media(max-width:1050px){.map3d-controls{bottom:60px;right:10px;left:auto;transform:none;max-width:calc(100% - 260px)}}
+@media(max-width:740px){.map3d-controls{bottom:105px;max-width:calc(100% - 195px)}.map3d-tools{flex-wrap:wrap}}
+
+.map3d-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.map3d-labels[hidden],.map3d-labels span[hidden]{display:none!important}
+.map3d-labels span{position:absolute;top:0;left:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:#f4faff;text-shadow:0 1px 3px #12252b,0 -1px 3px #12252b,1px 0 3px #12252b,-1px 0 3px #12252b;white-space:nowrap}
+
+.route-card.route-caution{border-color:#d99e58;background:#49351e55}.route-caution .route-tag{color:#f2c489}

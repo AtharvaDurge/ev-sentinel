@@ -1,0 +1,6 @@
+{
+  "real_browser": "Chrome file://",
+  "partial_network_detour_refused": true,
+  "ordinary_mapped_path_available": true,
+  "javascript_exceptions": 0
+}

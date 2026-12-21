@@ -1,18 +1,20 @@
 {
-  "graphNodes": 255704,
-  "graphSegments": 272724,
+  "graphNodes": 255716,
+  "graphSegments": 272736,
   "syntheticRoadTurns": true,
   "oneWayRejection": true,
   "disconnectedRejection": true,
   "realPairs": 275,
   "mappedRoutes": 272,
   "unavailable": 3,
-  "directedEdgesValidated": 86452,
-  "alternativeAccessRoutes": 198,
-  "shorterThanNearestOnly": 196,
+  "directedEdgesValidated": 84786,
+  "alternativeAccessRoutes": 257,
+  "shorterThanNearestOnly": 256,
   "strictNearestUnavailable": 8,
-  "largeDetoursFlagged": 3,
-  "oppositeCarriagewayAlternatives": 6,
+  "largeDetoursFlagged": 2,
+  "oppositeCarriagewayAlternatives": 83,
   "syntheticCarriagewaySelection": true,
-  "differentGradeRejection": true
+  "differentGradeRejection": true,
+  "reviewRequired": 81,
+  "junctionStarts": 0
 }

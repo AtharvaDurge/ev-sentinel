@@ -1,0 +1,16 @@
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import assert from 'node:assert/strict';
+const root=path.resolve(import.meta.dirname,'..');globalThis.window=globalThis;
+for(const f of ['routing.js','routing-graph.js','road-levels.js','map3d.js'])vm.runInThisContext(fs.readFileSync(path.join(root,'app/js',f),'utf8'));
+const meta=JSON.parse(fs.readFileSync(path.join(root,'app/basemap/basemap.json'),'utf8')),zones=JSON.parse(fs.readFileSync(path.join(root,'app/data/zones.json'),'utf8')),data=EV_ROUTING_DATA,grades=EV_ROAD_LEVELS,graph=EV_ROUTING.create(data,meta);
+const decode=(s,T)=>new T(Uint8Array.from(Buffer.from(s,'base64')).buffer),xy=decode(data.nodes,Uint16Array),ed=decode(data.edges,Uint32Array),dirs=decode(data.directions,Uint8Array),q=data.q;
+const point=i=>[xy[i*2]/q,xy[i*2+1]/q],gradeMap=new Map(grades.records.map(r=>[r[0],r]));let checked=0,checkedSegments=0,bridges=0;
+for(const rec of grades.records){const [i,a,b,c,d,v,A,B]=rec;assert.deepEqual([a/q,b/q],point(ed[i*2]));assert.deepEqual([c/q,d/q],point(ed[i*2+1]));assert.equal(EV_3D.math.levelAt(rec,0),A);assert.equal(EV_3D.math.levelAt(rec,1),B);assert.ok(Number.isFinite(EV_3D.math.levelAt(rec,.5)));}
+const R=6378137,[l,b,r,t]=meta.extent_m,project=z=>[(R*z.longitude*Math.PI/180-l)*meta.width/(r-l),(t-R*Math.log(Math.tan(Math.PI/4+z.latitude*Math.PI/360)))*meta.height/(t-b)];
+function check(route){assert.ok(route.ok);assert.equal(route.segmentEdges.length,route.points.length-1);
+ for(let j=0;j<route.segmentEdges.length;j++){const i=route.segmentEdges[j],a=point(ed[i*2]),b=point(ed[i*2+1]),dx=b[0]-a[0],dy=b[1]-a[1],n=dx*dx+dy*dy,positions=route.points.slice(j,j+2).map(p=>{const t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/n;assert.ok(t>=-1e-6&&t<=1+1e-6);assert.ok(Math.hypot(a[0]+dx*t-p[0],a[1]+dy*t-p[1])<1e-6);return t});assert.ok(positions[1]>=positions[0]?dirs[i]&1:dirs[i]&2);checkedSegments++;if(gradeMap.get(i)?.[5]>0)bridges++}checked++}
+for(let i=0;i<zones.length;i+=13){const origin=graph.nearest(project(zones[(i+7)%zones.length])).p,route=graph.route(origin,project(zones[i]));if(route.ok)check(route);}
+const origin=graph.nearest(project({longitude:114.0081,latitude:22.616})).p,zone=zones.find(z=>z.id==='343'),route=graph.route(origin,project(zone),{departureMode:'clicked'});check(route);
+const interchangeLevels=route.segmentEdges.map(i=>gradeMap.get(i)?.[5]||0),interchangeElevated=interchangeLevels.filter(x=>x>0).length;assert.ok(interchangeElevated>0);assert.ok(Math.max(...interchangeLevels)>=2);
+const rec=grades.records.find(r=>r[5]>0),start=[(rec[1]+rec[3])/(2*q),(rec[2]+rec[4])/(2*q)],end=[rec[3]/q,rec[4]/q],explicit=graph.route(start,end,{startEdge:rec[0],departureMode:'clicked',strictNearest:true});
+if(explicit.ok)assert.equal(explicit.startEdge,rec[0]);
+const result={gradeSegments:grades.records.length,counts:grades.counts,checked,checkedSegments,bridgeSegmentsOnTestRoutes:bridges,interchangeElevated,interchangeMaxLevel:Math.max(...interchangeLevels),interchangeBacktracking:route.backtrackMetres,graphEdgeIdsAndDirections:'verified',explicitPickedEdge:explicit.ok&&explicit.startEdge===rec[0],note:'Height is schematic from OSM layer tags, not measured deck elevation.'};console.log(result);fs.writeFileSync(path.join(root,'build/grade_check.json'),JSON.stringify(result,null,2));

@@ -1,7 +1,7 @@
 {
   "engine": "Happy DOM simulated document; script injection intercepted and loaded from local disk (not a real browser or file:// validation)",
-  "initial_script_dom_ms": 109,
-  "first_day_dom_ms": 41,
+  "initial_script_dom_ms": 140,
+  "first_day_dom_ms": 50,
   "random_zone_hours": 10,
   "exact_fields_per_row": 4,
   "saturated_warning": true,
@@ -9,7 +9,6 @@
   "model_metric_combinations": 6,
   "map_zones": 275,
   "default_palettes": true,
-  "operator_charger_icons": true,
   "world_navigation": true,
   "worldStats": {
     "zoom": 0.001218127860718867,

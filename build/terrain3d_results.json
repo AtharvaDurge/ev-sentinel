@@ -1,0 +1,13 @@
+{
+  "grid": [
+    256,
+    133
+  ],
+  "elevation_m": [
+    0,
+    904
+  ],
+  "coverage": 1.0,
+  "building_footprints": 28,
+  "asset_bytes": 1238738
+}

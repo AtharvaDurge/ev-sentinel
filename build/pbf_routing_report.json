@@ -1,0 +1,40 @@
+{
+  "source": "C:\\Atharva\\Projects\\EV\\build\\osm_cache\\guangdong-latest.osm.pbf",
+  "source_url": "https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf",
+  "source_md5": "d16fe19293c11df355af263f2d2d4bb5",
+  "nodes": 512400,
+  "segments": 552315,
+  "road_classes": [
+    "living_street",
+    "motorway",
+    "motorway_link",
+    "primary",
+    "primary_link",
+    "residential",
+    "secondary",
+    "secondary_link",
+    "service",
+    "tertiary",
+    "tertiary_link",
+    "trunk",
+    "trunk_link",
+    "unclassified"
+  ],
+  "road_index_counts": [
+    185183,
+    77519,
+    261891
+  ],
+  "restrictions": {
+    "relations": 1533,
+    "applied": 1064,
+    "via_way_applied": 73,
+    "unsupported": 157,
+    "conditional_skipped": 0,
+    "barriers": 5759,
+    "forbidden_pairs": 4575,
+    "forbidden_sequences": 77
+  },
+  "complete_import": true,
+  "limitations": "Complete regional PBF extract imported; OSM itself is not guaranteed complete. Graph clipped to Shenzhen display bounds."
+}

@@ -1,0 +1,23 @@
+{
+  "test": "Happy DOM + WebGL API mock; not GPU/browser rendering",
+  "webgl_unavailable_fallback": true,
+  "scene": {
+    "vertices": 34048,
+    "triangles": 67320,
+    "buildings": 28,
+    "markers": 275,
+    "distance": 931.4782608695652,
+    "renderedDistance": 931.4782608695652,
+    "routeVertices": 0,
+    "drawCount": 1
+  },
+  "driver_operator_switch": true,
+  "metric_columns_toggle": true,
+  "zoom_and_world_switch": true,
+  "detour_visible_with_warning": true,
+  "unavailable_direction_only": true,
+  "projection_center": true,
+  "texture_upload_calls": 6,
+  "draw_calls": 10,
+  "console_errors": []
+}

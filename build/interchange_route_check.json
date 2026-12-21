@@ -1,0 +1,36 @@
+{
+  "origin_assumed": [
+    114.0081,
+    22.616
+  ],
+  "origin_snapped": [
+    114.00813412667776,
+    22.615998739902647
+  ],
+  "destination": {
+    "id": "343",
+    "ports": 28,
+    "longitude": 113.994306,
+    "latitude": 22.59737,
+    "poi_type": "cluster_0"
+  },
+  "clicked": {
+    "road_km": 4.099816197808797,
+    "endpoint_gap_km": 0.09311089482357886,
+    "backtrack_projected_metres": 0,
+    "detour_ratio": 1.669715350414162,
+    "independent_shortest_path_error": 0,
+    "start_edge": 523889,
+    "end_edge": 538398
+  },
+  "either": {
+    "road_km": 4.099816197808797,
+    "endpoint_gap_km": 0.09311089482357886,
+    "backtrack_projected_metres": 0,
+    "detour_ratio": 1.669715350414162,
+    "independent_shortest_path_error": 0,
+    "start_edge": 523889,
+    "end_edge": 538398
+  },
+  "scope": "Approximate screenshot reconstruction; shortest legal path between selected access points in imported graph, not verified real-world navigation."
+}

@@ -1,0 +1,7 @@
+{
+  "shortestUnrestricted": true,
+  "forbiddenTurnRejection": true,
+  "legalDetourToReachableEndpoint": true,
+  "differentGradeCrossingRejected": true,
+  "detourReview": true
+}

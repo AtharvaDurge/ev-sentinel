@@ -1,0 +1,9 @@
+{
+  "renderer": "Chrome real WebGL via SwiftShader",
+  "grade_segments": 31493,
+  "visible_grade_mesh_vertices": 78540,
+  "route_mesh_vertices": 3012,
+  "javascript_exceptions": 0,
+  "interchange_visual_review": true,
+  "performance_benchmark": false
+}

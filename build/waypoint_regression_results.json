@@ -1,0 +1,10 @@
+{
+  "zone_origins": 275,
+  "valid": 272,
+  "unavailable": 3,
+  "review": 205,
+  "backtracking_flagged": 18,
+  "max_geometry_error": 1.7053025658242404e-13,
+  "partial_coverage": true,
+  "note": "Nearest other zone from each zone-derived mapped road origin; not live navigation or proof of complete roads."
+}
