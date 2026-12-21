@@ -199,5 +199,22 @@ function create(data,meta){
  }
  return {route,nearest,nodeCount:n,segmentCount:dirs.length};
 }
-window.EV_ROUTING={create};
+// Keep graph construction and A* off the UI thread. A Blob worker supports the
+// project's offline file:// launcher; browsers that block workers keep a fallback.
+async function createAsync(data,meta){
+ if(typeof Worker!=='function'||typeof Blob!=='function'||!URL.createObjectURL)return create(data,meta);
+ let worker,url;
+ try{
+  const program=unpack.toString()+'\n'+create.toString()+'\n'+
+  'let graph;self.onmessage=e=>{const m=e.data;try{if(m.type==="init"){graph=create(m.data,m.meta);self.postMessage({type:"ready"})}else if(m.type==="route"){self.postMessage({id:m.id,result:graph.route(...m.args)})}}catch(error){self.postMessage({id:m.id,error:String(error.message||error)})}}';
+  url=URL.createObjectURL(new Blob([program],{type:'application/javascript'}));worker=new Worker(url);
+  await new Promise((resolve,reject)=>{worker.onmessage=e=>e.data.type==='ready'?resolve():reject(Error(e.data.error||'Road worker failed'));worker.onerror=e=>{e.preventDefault?.();reject(Error(e.message||'Road worker blocked'))};worker.postMessage({type:'init',data,meta})});
+ }catch(e){worker?.terminate();if(url)URL.revokeObjectURL(url);await new Promise(r=>setTimeout(r,0));return create(data,meta)}
+ URL.revokeObjectURL(url);let id=0,running=null,queued=null,failed=false;
+ const send=job=>{running=job;worker.postMessage({type:'route',id:job.id,args:job.args})};
+ worker.onmessage=e=>{const m=e.data;if(!running||m.id!==running.id)return;const job=running;running=null;if(m.error)job.reject(Error(m.error));else job.resolve(m.result);if(queued){const next=queued;queued=null;send(next)}};
+ worker.onerror=e=>{e.preventDefault?.();failed=true;const err=Error(e.message||'Road worker stopped');running?.reject(err);queued?.reject(err);running=queued=null;worker.terminate()};
+ return {background:true,route(...args){return new Promise((resolve,reject)=>{if(failed){reject(Error('Road worker unavailable'));return}const job={id:++id,args,resolve,reject};if(running){queued?.reject(Error('Route replaced by a newer selection'));queued=job}else send(job)})}};
+}
+window.EV_ROUTING={create,createAsync};
 })();

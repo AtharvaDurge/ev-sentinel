@@ -1,96 +1,273 @@
 <div align="center">
 
-# ⚡ EV Sentinel
+# ⚡ EV SENTINEL
 
-### Shenzhen's EV chargers, replayed one hour at a time.
+### An electric city, replayed one hour at a time.
 
-*Pick a moment. See what the model thought would happen. Then see what actually did.*
+**Explore Shenzhen's charging network in 3D. Find a quieter charger. Rewind the city. Test the prediction against reality.**
 
-<br>
+<br />
 
-![EV Sentinel](docs/screenshots/drivermain.png)
+[**Get started**](#get-started) · [Explore the experience](#the-experience) · [See the model results](#the-numbers-behind-the-map) · [Under the hood](#under-the-hood)
 
-<br>
+<br />
 
-**[Run it](#run-it)** &nbsp;·&nbsp; **[What I found](#what-i-found)** &nbsp;·&nbsp; **[How it works](#how-it-works)**
+<img src="docs/screenshots/shenzhen-3d.png" alt="EV Sentinel 3D Shenzhen map with coloured charging-zone clusters and hourly replay controls" width="100%" />
+
+<br />
+
+<sub>Shenzhen, China · Historical charging replay · Works offline</sub>
 
 </div>
 
-<br>
+<br />
 
-## Two ways in
+| **275** | **1.19 million** | **1.58 million** | **552,315** |
+| :---: | :---: | :---: | :---: |
+| Charging zones | Source zone-hour observations | Archived forecasts | Mapped road segments |
+
+> A charging dashboard shouldn't just tell you how busy a station is. It should let you explore **where** the congestion was, **when** it might ease, and **how much to trust** the prediction.
+
+EV Sentinel combines machine learning, SQL analytics, geospatial rendering and offline road routing. The result is an interactive reconstruction of Shenzhen's EV charging network—not a static spreadsheet of metrics.
+
+---
+
+## The experience
+
+### 🚗 Drive through the charging network
+
+<img src="docs/screenshots/sports-ev-route.png" alt="Green sports EV, selected charging zone and estimated road route inside the 3D driver view" width="100%" />
+
+Place your EV on a mapped road, choose a search radius, and compare nearby zones by distance or predicted busyness. Select a zone to see the available mapped route, estimated free ports, hourly occupation profile and forecast range.
+
+- Switch between **2D and 3D**, day and night.
+- Play back a historical day, one hour at a time.
+- Zoom and orbit around the terrain; a green sports EV stays aligned to the road.
+- Drive the estimated route with an animated car.
+- Reveal the actual occupancy and see whether the forecast was right.
+
+The nearby list uses straight-line distances; the selected route uses the road network. Estimated free ports are not reservations.
+
+### 🛰️ See the city like an operator
+
+<img src="docs/screenshots/operator-3d.png" alt="Operator view of Shenzhen, with a city-wide view of charging zones and network metrics" width="100%" />
+
+Instead of navigating to a charger, monitor the entire network: port-weighted occupancy, utilisation, clusters of pressured or underused zones, calendar heatmaps and forecasting errors. Individual 3D charging stations appear at closer zoom, and optional metric columns show relative intensity.
+
+### 🔬 Open the Evidence Lab
+
+<img src="docs/screenshots/evidence-lab.png" alt="Evidence Lab showing model comparisons and forecasting error metrics" width="100%" />
+
+Every primary forecast has a historical counterpart. The Evidence Lab exposes baseline comparisons, feature ablation experiments, holiday effects, anomaly audits and the scenarios where prediction intervals fail. It is designed to make the modelling choices inspectable, including experiments that were rejected.
+
+---
+
+## The numbers behind the map
+
+**Dataset:** UrbanEV Shenzhen — 275 charging zones, hourly observations from **1 September 2022 to 28 February 2023**. The interactive replay covers **1 November 2022 to 28 February 2023**, with 1-hour and 24-hour lead forecasts.
+
+The primary model is scikit-learn's **Histogram Gradient Boosting Regressor**, learning a residual relative to the latest available occupancy. Calendar, recent observations and zone features are evaluated chronologically rather than randomly shuffling time-series data.
+
+### Does the model actually beat simple baselines?
+
+| Forecasting method | 1 hour MAE ↓ | 24 hours MAE ↓ |
+| :--- | ---: | ---: |
+| Latest available occupancy | 2.956 | 6.535 |
+| Same time last week | 7.959 | 7.959 |
+| Similar-day scaled baseline | 5.030 | 6.276 |
+| **Primary ML model** | **2.524** | **5.777** |
+| Experimental adaptive selector | 2.695 | 5.876 |
+
+<sub>MAE in occupancy percentage points, pooled across 729,184 clean test rows per horizon over four chronological monthly folds. Lower is better. [Full results](reports/gate4/RESULTS.md) · [Numerical audit](reports/gate4/PRIMARY_REVISION.md).</sub>
+
+The primary model reduces error by **14.6%** against the latest-observation baseline at 1 hour and **8.0%** against the strongest tested simple 24-hour baseline.
+
+### What the data taught us
+
+- Last week's occupancy is a poor universal predictor: holidays disrupt repeating patterns.
+- Recent occupancy is particularly informative; weather and tariffs add little incremental forecasting value in these experiments.
+- The adaptive selector and saturation classifier did not justify replacing the standalone model.
+- Nominal 90% forecast intervals cover about **89.5%** and **89.4%** of clean observations at 1 and 24 hours respectively, but coverage degrades sharply near saturation. Uncertainty is shown rather than hidden.
+
+[Read the research methodology](docs/methodology.md) · [Factor analysis](reports/gate3/RESULTS.md)
+
+---
+
+## Under the hood
 
 <table>
-  <tr>
-    <td width="60%"><img src="docs/screenshots/homepage.png" alt="Start screen"></td>
-    <td width="40%"><img src="docs/screenshots/driver1.png" alt="Zone drawer"></td>
-  </tr>
+<tr>
+<td width="50%" valign="top">
+
+### The mapping engine
+
+**WebGL + JavaScript** render Copernicus elevation, real OpenStreetMap road geometry and a regional Natural Earth context. The map transitions from grouped charging zones to individual station models as you zoom.
+
+</td>
+<td width="50%" valign="top">
+
+### The routing engine
+
+**Offline A*** searches a directed road graph with mapped turn restrictions, barriers and access rules. Grade separation distinguishes bridge decks from ground-level roads; route distances and endpoint access gaps are shown separately.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### The forecasting engine
+
+**Python, pandas, NumPy and scikit-learn** support data auditing, lagged features, chronological model training, comparison against baselines, and frozen forecasts.
+
+</td>
+<td valign="top">
+
+### The data engine
+
+**MySQL** stores relational zone, time, observation, forecast and evaluation data. SQL joins, indexed queries, window functions and views power an optional verified export back to the offline application.
+
+</td>
+</tr>
 </table>
 
-**🚗 Driver** — *Where should I have charged?*
-Drop your car on any mapped road, set a radius, and see every nearby zone ranked by distance or predicted busyness. Tap one and the road route and its forecast open up.
+### From data to dashboard
 
-**🔌 Operator** — *Where was capacity under pressure?*
-Watch busy and idle zones light up across the city, ranked by size.
-
-Flip between the two anytime. Both come with an **Evidence Lab** that shows how far each forecast can be trusted.
-
-![Operator](docs/screenshots/operatormain.png)
-
-<br>
-
-## What I found
-
-275 zones. 1.19 million hourly readings. Sep 2022 to Feb 2023.
-
-| | |
-|---|---|
-| **Beats the simple guesses, modestly** | ~15% better than "same as last hour" for the next hour, ~8% better a day ahead |
-| **"Same as last week" is a trap** | Worst baseline by far. Holidays break the pattern |
-| **Festivals ≠ more crowd** | Spring Festival *dropped* network occupancy by ~5.6 points |
-| **Weather and price barely matter** | Once recent occupancy is known, they add almost nothing |
-| **Some days are just weird** | On 9 Dec 2022, ports looked 55% busy with almost nothing charging. Flagged, not hidden |
-| **Weakest when zones are nearly full** | The app shows a warning there instead of a confident band |
-
-The experiments that failed (a saturation classifier, an adaptive switch) are written up too.
-
-<br>
-
-## Run it
-
-No Python. No internet. No install.
-
-1. Download the repo and extract it.
-2. Double-click **`index.html`**.
-
-Blank page? Double-click **`Run.cmd`**, then open `http://127.0.0.1:8765/index.html`.
-
-> `Space` play / pause &nbsp;·&nbsp; `←` `→` step by hour &nbsp;·&nbsp; `Esc` close panel
-
-<br>
-
-## How it works
-
-**Driver mode** snaps your car to the bundled OpenStreetMap road network and routes to the selected zone, fully offline. The list ranks by straight-line distance; the selected zone shows the road distance. It's a replay, not turn-by-turn navigation.
-
-**The research** is Python: data audit, calendar features, factor tests, gradient boosting forecasts. The app is vanilla JS and D3, and the map is pre-rendered from OpenStreetMap and Copernicus terrain, so it all runs offline.
-
-```
-app/        web app, data, map layers
-pipeline/   research code and tests
-reports/    every number shown in the app
-docs/       research notes
+```mermaid
+flowchart LR
+    A["UrbanEV dataset"] --> B["Data audit and feature engineering"]
+    B --> C["Chronological ML forecasts"]
+    C --> D["Frozen replay and model metrics"]
+    A -. optional raw import .-> E[("MySQL analytics")]
+    D -. import and verify .-> E
+    E -. verified export .-> F["Local data compiler"]
+    D --> F
+    F --> G["EV Sentinel"]
+    H["OSM road graph + Copernicus DEM"] --> G
+    G --> I["Driver / Operator / Evidence Lab"]
 ```
 
-<br>
+Rendering and routing stay on the device. Precomputed spatial road tiles, cached geometry, terrain culling, marker clustering and a background routing worker reduce work during camera motion and path selection. The worker has a synchronous fallback if browser policy blocks it.
 
-## Good to know
+**Routing snapshot:** 512,400 nodes · 552,315 graph segments · 4,575 forbidden turn pairs · 77 forbidden sequences. [Import report](build/pbf_routing_report.json) · [3D performance](docs/3d-performance.md) · [Road levels](docs/grade-separated-roads.md).
 
-- A historical replay, not a live station finder.
-- One city, six months, one Spring Festival. Read holiday results as hints.
-- "Occupancy" means busy ports, not how many people wanted to charge.
-## 3D terrain mode
+### Technology stack
 
-Select **3D** in the map toolbar to explore Shenzhen's real elevation with an orbit camera, charging-zone models, a green EV, route animation and operator metric columns. The original **2D** map remains available. No model results or replay dates have changed.
+| Layer | Technology |
+| :--- | :--- |
+| Data science | Python 3.12, pandas, NumPy |
+| Machine learning | scikit-learn — histogram gradient boosting |
+| Database | MySQL 8, SQL, mysql-connector-python |
+| Frontend and charts | HTML, CSS, vanilla JavaScript, D3.js |
+| Geospatial rendering | Canvas 2D, native WebGL, geographic projections |
+| Maps and terrain | OpenStreetMap, Copernicus DEM, Natural Earth |
+| Routing and performance | A* search, directed road graph, spatial tiles, Web Workers |
+| Testing & reproduction | Python unittest, Node.js regression checks, Chrome WebGL checks |
 
-[3D controls, terrain sources, optional building download and validation](docs/3d-map.md)
+---
+
+## Get started
+
+The replay data and map assets are already bundled. **No database, API key or Python installation is required for the normal file-based replay.**
+
+```bash
+git clone https://github.com/AtharvaDurge/ev-sentinel.git
+cd ev-sentinel
+```
+
+Open **`index.html`** in a modern desktop browser with WebGL support.
+
+If your browser restricts local file loading, use the Windows launcher `Run.cmd` (requires Python) and visit `http://127.0.0.1:8765/index.html`.
+
+| Action | Control |
+| :--- | :--- |
+| Play / pause replay | Space |
+| Step through hours | Left / right arrow |
+| Zoom map | Scroll wheel or + / − |
+| Orbit 3D terrain | Shift + drag |
+| Move across map | Drag |
+| Locate a charging zone | Select a nearby list item or a map icon |
+
+<details>
+<summary><strong>Optional: set up MySQL and inspect the data yourself</strong></summary>
+
+<br />
+
+Start your local MySQL 8 server, then run from the repository root:
+
+```cmd
+scripts\Setup_MySQL.cmd
+```
+
+For the original six-month source archive as well:
+
+```cmd
+scripts\Setup_MySQL.cmd --archive "C:\path\UrbanEV-authors-processed-data.zip"
+```
+
+Enter your existing MySQL password at the prompt. It is not saved in the repository.
+
+Open [database/analysis.sql](database/analysis.sql) in MySQL Workbench. The schema includes **792,000 replay observations** and **1,584,000 forecast rows** across both horizons. The optional raw archive adds 1,194,600 source zone-hours.
+
+For example, find the five quietest predicted zones at a particular replay moment:
+
+```sql
+SELECT zone_id, predicted_occupancy, estimated_free_ports
+FROM ev_sentinel.v_replay
+WHERE horizon = 1
+  AND target_at = '2022-11-05 08:00:00'
+ORDER BY predicted_occupancy
+LIMIT 5;
+```
+
+The tested SQL round-trip regenerated all 250 compiled JavaScript data files byte-for-byte, without changing the original model results. [Database guide](docs/database.md) · [SQL validation](database/validation.json).
+
+</details>
+
+<details>
+<summary><strong>Optional: reproduce the research or regenerate maps</strong></summary>
+
+<br />
+
+Use the original UrbanEV source archive and the [research reproduction guide](docs/methodology.md) for chronological training, data audits and evaluation. Rebuilding geographic assets requires additional source data; normal replay does not.
+
+- [Map maintenance](docs/map.md)
+- [3D terrain setup and controls](docs/3d-map.md)
+- [Full OSM road import](docs/full-road-routing.md)
+- [Dependency-free PBF importer on Windows](docs/pbf-import-recovery.md)
+
+</details>
+
+---
+
+## Project layout
+
+```text
+ev-sentinel/
+├── app/          Interactive replay, map assets and frozen data
+├── pipeline/     Data audits, machine learning and research tests
+├── database/     MySQL schema, import/export, SQL analysis
+├── build/        Map and data compilers, routing graph, validation
+├── reports/      Forecast metrics, ablations and numerical audits
+├── docs/         Methodology, screenshots and technical guides
+├── scripts/      Windows setup launchers
+├── Run.cmd       Optional local server
+└── index.html    Application entry point
+```
+
+## Scope & attribution
+
+- This is a **historical research replay**, not a live EV charger finder, reservation service or turn-by-turn navigation product.
+- Zone IDs are the original dataset identifiers; each marker represents an aggregate zone, not a verified individual station entrance.
+- Road routes are estimates within the imported graph. Regional road completeness, restrictions, current accessibility and exact bridge heights are not guaranteed. Contemporary geography is not a verified reconstruction of 2022–23 roads.
+- Results cover one city and a limited observation period; they do not establish general accuracy for other cities or future traffic.
+- Map data: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Copernicus DEM and Natural Earth credits](app/basemap/CREDITS.txt). [Data and methodology](docs/methodology.md).
+
+---
+
+<div align="center">
+
+**EV Sentinel** · Where data science meets the electric city.
+
+<sub>Built to explore, measure and question—not just display.</sub>
+
+</div>

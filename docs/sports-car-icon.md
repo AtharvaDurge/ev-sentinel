@@ -1,0 +1,2 @@
+# Sports EV map icon
+An original green closed-door sports car icon replaces the previous 3D box and directional arrow. It is projected with the camera's orientation and the selected road/route tangent. Its screen-space size changes continuously from 30 to 46 CSS pixels; it is a navigation symbol rather than a true-scale vehicle. It is composited above the terrain, route and zone clusters, so the symbol remains visible. Existing route calculation and data are unchanged. Tested in Chrome with mapped road placement, zoom, orbit and route selection. No new dependency.

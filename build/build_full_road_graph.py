@@ -7,6 +7,7 @@ import argparse, hashlib, json, tempfile
 from make_routing_graph import publish as graph_publish, drivable, blocked_node
 from make_road_index import publish as index_publish
 from make_road_levels import export as grade_export
+from make_road_tiles import publish as tile_publish
 
 ROOT=Path(__file__).resolve().parents[1]
 URL='https://download.geofabrik.de/asia/china/guangdong-latest.osm.pbf'
@@ -41,9 +42,10 @@ def main():
         (stage/'routing-graph.js').write_text('window.EV_ROUTING_DATA='+json.dumps(graph,separators=(',',':'))+';\n',encoding='utf8')
         grade=grade_export(meta,elements,graph)
         (stage/'road-levels.js').write_text('window.EV_ROAD_LEVELS='+json.dumps(grade,separators=(',',':'))+';\n',encoding='utf8')
-        report={'grade_segment_counts':grade['counts'],'source':str(path),'source_url':URL,'source_md5':digest(path),'nodes':graph['node_count'],'segments':graph['edge_count'],'road_classes':graph['coverage'],'road_index_counts':idx['counts'],'restrictions':graph['restriction_counts'],'complete_import':True,'limitations':graph['coverage_note']}
+        tiles=tile_publish(stage/'road-geometry.js',stage/'road-tiles.js')
+        report={'road_tile_count':len(tiles['tiles']),'grade_segment_counts':grade['counts'],'source':str(path),'source_url':URL,'source_md5':digest(path),'nodes':graph['node_count'],'segments':graph['edge_count'],'road_classes':graph['coverage'],'road_index_counts':idx['counts'],'restrictions':graph['restriction_counts'],'complete_import':True,'limitations':graph['coverage_note']}
         # Publish only after both outputs and quality checks have succeeded.
-        for name in ('routing-graph.js','road-geometry.js','road-levels.js'):(stage/name).replace(target/name)
+        for name in ('routing-graph.js','road-geometry.js','road-levels.js','road-tiles.js'):(stage/name).replace(target/name)
     (ROOT/'build'/'pbf_routing_report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     print(json.dumps(report,indent=2),flush=True);print('Full road graph published. Open the app; no internet needed for routing.',flush=True)
 if __name__=='__main__':main()

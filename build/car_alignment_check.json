@@ -1,0 +1,77 @@
+{
+  "close": {
+    "mode": "model",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.88,
+    "screenLength": 17.75829780225855,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0,
+    "forward": [
+      0.05486575996958746,
+      0.14720130574035384,
+      -0.9875836794779946
+    ],
+    "roadHeight": 4.471247768573774,
+    "wheelBaseHeight": 4.471247768573774,
+    "lengthMetres": 4.5,
+    "widthMetres": 1.88
+  },
+  "orbit": {
+    "mode": "model",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.88,
+    "screenLength": 18.058564638234312,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0,
+    "forward": [
+      0.05486575996958746,
+      0.14720130574035384,
+      -0.9875836794779946
+    ],
+    "roadHeight": 4.471247768573774,
+    "wheelBaseHeight": 4.471247768573774,
+    "lengthMetres": 4.5,
+    "widthMetres": 1.88
+  },
+  "wide": {
+    "mode": "indicator",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 7.2,
+    "modelWidthMetres": 3.008,
+    "screenLength": 1.9091136033384648,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0
+  },
+  "route": {
+    "mode": "indicator",
+    "heading": 1.6107750139181638,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 7.2,
+    "modelWidthMetres": 3.008,
+    "screenLength": 0.9466742527483535,
+    "position": [
+      534.5119463434194,
+      492.63884141451564
+    ],
+    "grade": 0
+  },
+  "javascript_exceptions": 0
+}

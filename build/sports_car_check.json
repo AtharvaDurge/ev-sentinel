@@ -1,0 +1,87 @@
+{
+  "close": {
+    "mode": "model",
+    "style": "sports-ev",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.94,
+    "screenLength": 46,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0,
+    "forward": [
+      0.05486575996958746,
+      0.14720130574035384,
+      -0.9875836794779946
+    ],
+    "roadHeight": 4.471247768573774
+  },
+  "orbit": {
+    "mode": "model",
+    "style": "sports-ev",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.94,
+    "screenLength": 46,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0,
+    "forward": [
+      0.05486575996958746,
+      0.14720130574035384,
+      -0.9875836794779946
+    ],
+    "roadHeight": 4.471247768573774
+  },
+  "wide": {
+    "mode": "model",
+    "style": "sports-ev",
+    "heading": -1.5152978215491797,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.94,
+    "screenLength": 30,
+    "position": [
+      534.51311731926,
+      492.6388882535493
+    ],
+    "grade": 0,
+    "forward": [
+      0.05486575996958746,
+      0.14720130574035384,
+      -0.9875836794779946
+    ],
+    "roadHeight": 4.471247768573774
+  },
+  "route": {
+    "mode": "model",
+    "style": "sports-ev",
+    "heading": 1.6107750139181638,
+    "roadKind": 0,
+    "roadWidthMetres": 12.8,
+    "modelLengthMetres": 4.5,
+    "modelWidthMetres": 1.94,
+    "screenLength": 30,
+    "position": [
+      534.5119463434194,
+      492.63884141451564
+    ],
+    "grade": 0,
+    "forward": [
+      -0.03954464165239943,
+      -0.1451707415998336,
+      0.9886160412920366
+    ],
+    "roadHeight": 4.47108804877794
+  },
+  "javascript_exceptions": 0
+}
