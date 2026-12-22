@@ -1,0 +1,37 @@
+/* The closed assistant reserves no space and performs no data queries. */
+#assistant-toggle{width:100%}
+#workspace.chat-open{--chat-width:360px;grid-template-columns:minmax(0,1fr) var(--chat-width)}
+#workspace.chat-open>.map-hero{grid-column:1;grid-row:1}
+#workspace.chat-open>.replay-dock{grid-column:1;grid-row:2}
+#assistant-panel{grid-column:2;grid-row:1 / 3;min-width:0;min-height:0;border-left:1px solid var(--line);background:#142226;color:#edf4f2;display:flex;flex-direction:column;overflow:hidden;padding:14px;gap:10px}
+#assistant-panel[data-palette=day]{background:#eef4f2;color:#183b42;--line:#bacdca;--muted:#466568;--accent:#12685e;--accent-dark:#dcece6;color-scheme:light}
+#assistant-panel button{color:inherit;border-color:var(--line)}
+#assistant-panel button:hover{background:var(--accent-dark);border-color:var(--accent)}
+.assistant-heading{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;background:inherit;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.assistant-heading small{display:block;margin-top:3px;font-size:10px}
+.assistant-header-actions{display:flex;gap:5px;flex-shrink:0}.assistant-header-actions button{font-size:11px;padding:7px 8px}
+#assistant-questions{flex:0 0 auto;border-bottom:1px solid var(--line);padding-bottom:10px}
+#assistant-questions label{display:block;font-size:11px;color:var(--muted);margin-top:6px}
+#assistant-questions select{display:block;width:100%;min-width:0;max-width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:4px;font-size:12px}
+#assistant-panel[data-palette=day] select{background:#fff;color:#183b42}
+#assistant-run{width:100%;margin-top:8px;font-size:12px;padding:7px}
+#assistant-context,.assistant-stamp{display:block;font:10px/1.6 var(--mono);color:var(--muted)}
+#assistant-context{flex:0 0 auto}
+#assistant-transcript{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px;padding-bottom:8px}
+#assistant-empty{font-size:12px;padding:8px 0}
+#assistant-current,.assistant-answer{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#assistant-current>p,.assistant-answer>p{margin:6px 0 10px}
+.assistant-card{border:1px solid var(--line);padding:10px;margin:9px 0;border-radius:6px}
+.assistant-card>strong{color:var(--accent);font-size:12px}
+.assistant-card p{margin:5px 0}.assistant-reason{color:var(--muted);font-size:12px}
+.assistant-card button{font-size:12px;padding:6px 9px}
+.assistant-question{padding:8px 10px;background:var(--accent-dark);border-radius:5px;margin:12px 0 7px;font-weight:600;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.assistant-answer{border-bottom:1px solid var(--line);padding-bottom:8px}
+#assistant-panel details summary{cursor:pointer;font-size:12px;color:var(--accent)}
+body:has(#workspace.chat-open) .drawer{right:360px;width:min(460px,calc(100vw - 360px))}
+@media(min-width:741px) and (max-width:1150px){#workspace.chat-open{--chat-width:320px}body:has(#workspace.chat-open) .drawer{right:320px;width:min(420px,calc(100vw - 320px))}#workspace.chat-open .workspace-head{width:min(225px,calc(50% - 18px))}#workspace.chat-open .side-panel{width:min(210px,calc(50% - 18px))}#workspace.chat-open .map-legend{width:180px}#workspace.chat-open .map-toolbar{max-width:calc(100% - 205px);flex-wrap:wrap;white-space:normal}#workspace.chat-open .map3d-controls{max-width:calc(100% - 205px);bottom:125px}#workspace.chat-open .map3d-tools{flex-wrap:wrap}}
+@media(max-width:740px){
+ #workspace.chat-open{height:auto;min-height:calc(100dvh - 58px);overflow:visible;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(420px,calc(100dvh - 158px)) auto minmax(320px,auto)}
+ #assistant-panel{grid-column:1;grid-row:3;height:75dvh;min-height:320px;border-left:0;border-top:1px solid var(--line);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ body:has(#workspace.chat-open) .drawer{position:relative;inset:auto;width:100%;max-height:none;height:auto;border-top:1px solid var(--line)}
+}

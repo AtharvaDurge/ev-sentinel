@@ -1,0 +1,41 @@
+{
+  "passed": [
+    "actual HTML includes assistant controls, panel and local assets",
+    "data 2022-11-05 8:00 h1 driver",
+    "data 2022-11-05 8:00 h1 operator",
+    "data 2022-11-05 8:00 h24 driver",
+    "data 2022-11-05 8:00 h24 operator",
+    "data 2022-12-09 12:00 h1 driver",
+    "data 2022-12-09 12:00 h1 operator",
+    "data 2022-12-09 12:00 h24 driver",
+    "data 2022-12-09 12:00 h24 operator",
+    "data 2023-02-02 23:00 h1 driver",
+    "data 2023-02-02 23:00 h1 operator",
+    "data 2023-02-02 23:00 h24 driver",
+    "data 2023-02-02 23:00 h24 operator",
+    "unsupported questions and unknown zone in both modes",
+    "driver never reads hidden actuals; revealed driver reads selected hour only",
+    "operator reveal state does not authorize driver actuals",
+    "operator error ranking never reads future actuals",
+    "operator midnight uses preceding replay hour",
+    "recommendation routing shortlist and shortest road path",
+    "compromise, no car, empty radius and no successful routes",
+    "best archived hour, comparison and later pressure",
+    "navigation success, failure, pending car and rapid different-zone clicks",
+    "Navigate uses native selection and route tokens; failures never drive",
+    "stale recommendation is discarded after replay changes",
+    "fixed catalogs offer only nine Driver and eight Operator questions",
+    "free text cannot be guessed into an unrelated answer",
+    "reset cancels pending answers, car targets and automatic driving",
+    "chat closed is inert; real chat button handlers select and retain zones",
+    "recommendation runs on the bundled road graph without selecting a map zone"
+  ],
+  "failed": [],
+  "skipped": [
+    {
+      "name": "file:// browser UI and actual navigation",
+      "reason": "Browser check disabled by EV_SKIP_BROWSER: Local Chromium binary is missing; cloud browser policy blocks file URLs."
+    }
+  ],
+  "limitations": []
+}
