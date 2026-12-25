@@ -85,6 +85,8 @@ python -m http.server 8765 --bind 127.0.0.1 --directory app
 
 Place your EV on a mapped road, choose a search radius, and compare nearby zones by distance or predicted busyness. Select a zone to see the available mapped route, estimated free ports, hourly occupation profile and forecast range.
 
+**Battery-aware charge planner:** enter your current battery %, edit the vehicle assumptions, and compare the nearest, cheapest and quietest reachable zones. The recommended mapped route is selected automatically. See estimated arrival charge, travel and charging times, total cost in yuan using the replay-hour UrbanEV tariffs, and predicted free ports. The planner uses a 5% reserve and checks nearby zones in batches of 12. [Planner calculations and tariff converter](docs/charging-planner.md).
+
 - Switch between **2D and 3D**, day and night.
 - Play back a historical day, one hour at a time.
 - Zoom and orbit around the terrain; a green sports EV stays aligned to the road.

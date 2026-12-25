@@ -1,0 +1,17 @@
+{
+  "checked": 12,
+  "reachable": 12,
+  "recommendation": "nearest",
+  "tariffLoaded": true,
+  "selectedRoute": true,
+  "cheapestSelected": true,
+  "lowBatteryAndNoReachable": true,
+  "clearLocation": true,
+  "operatorUnaffected": true,
+  "javascriptExceptions": 0,
+  "replayHourChanged": true,
+  "tariffSpotChecksAgainstCSV": 9,
+  "generatedTariffs": 792000,
+  "missingTariffs": 0,
+  "notes": "Real Chrome file:// 3D road click, auto selection, alternative route, replay hour change, zero-battery warning, location clear, and Operator view; tariff for cheapest at 08:00 and 14:00 happened to be equal."
+}

@@ -1,0 +1,33 @@
+/* Battery-aware trip planner, matching the replay's existing dark palette. */
+.charge-planner{border:1px solid #35635c;background:#13292a;border-radius:8px;padding:12px;margin:10px 0 13px;display:grid;gap:8px}
+.charge-planner h3{font-size:17px;letter-spacing:-.02em}
+#charge-form{display:grid;gap:8px}
+.charge-current,.charge-inputs label{display:grid;gap:4px;font-size:11px;color:var(--muted);font-weight:600}
+.charge-current input,.charge-inputs input{width:100%;min-width:0;padding:7px 9px;background:#111c20;color:var(--ink);border:1px solid #385651;border-radius:4px;font:14px var(--mono)}
+.charge-current input{font-size:17px;border-color:#4a8b80}
+.charge-planner .charge-assumptions{padding:7px 0;border-bottom:0;border-top:1px solid #2e4847}
+.charge-assumptions summary{font-size:11px!important;cursor:pointer;color:var(--ink)}
+.charge-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.charge-submit{background:#285b51;border-color:#4dafa0;font-weight:650;color:#e0fff5;padding:8px}
+.charge-submit:hover{background:#38786b}
+#charge-status{margin:0;color:#c3dbd6}
+#charge-results{display:grid;gap:8px}
+#charge-results progress{width:100%;height:7px;accent-color:var(--accent)}
+.charge-options{display:grid;gap:6px}
+.charge-option{display:grid;gap:2px;text-align:left;padding:8px;background:#17292c;border-color:#35504e;border-radius:5px}
+.charge-option-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#b2c7c7;font-size:10px;text-transform:uppercase;letter-spacing:.035em;font-weight:650}
+.charge-option strong{font-size:14px;color:var(--ink)}
+.charge-option small{font:10px var(--mono);white-space:normal;line-height:1.4}
+.charge-option.recommended{border-color:#57b8a6}
+.charge-option.active{background:#20453f;box-shadow:inset 3px 0 var(--accent)}
+.charge-best{color:#76e1ca;text-transform:none;letter-spacing:0}
+.charge-warning{background:#3b2c1e;border:1px solid #9b713b;border-radius:4px;color:#ffda9e;padding:7px 8px;font-size:11px;line-height:1.45}
+.charge-detail{display:grid;gap:10px;border:1px solid #3f756a;background:#152d2c;padding:13px;border-radius:6px;margin:12px 0}
+.charge-detail h3{font-size:17px}.charge-detail .charge-options.compact{grid-template-columns:repeat(3,minmax(0,1fr))}
+.charge-detail .charge-option{padding:6px;min-width:0}.charge-detail .charge-option small{font-size:9px;overflow-wrap:anywhere}
+.charge-detail .charge-option-title{font-size:9px}
+.charge-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#38514f;border:1px solid #38514f;border-radius:4px;overflow:hidden}
+.charge-metrics>div{display:grid;gap:3px;background:#142729;padding:9px;min-width:0}
+.charge-metrics small{font-size:10px}.charge-metrics strong{font:600 17px var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.charge-detail .footnote{margin:0}
+@media(max-width:650px){.charge-detail .charge-options.compact{grid-template-columns:1fr}}
